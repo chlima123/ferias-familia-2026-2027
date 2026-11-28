@@ -277,7 +277,7 @@
       border-top: 1px solid var(--border);
       padding: 4px 6px calc(6px + env(safe-area-inset-bottom));
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       gap: 2px;
     }
 
@@ -1328,6 +1328,136 @@
         bottom: 24px;
       }
     }
+
+    /* Visão por participante */
+    .tabbar button {
+      font-size: 0.68rem;
+    }
+
+    .part-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .part-id {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .part-avatar {
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-on);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .part-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .part-email {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      word-break: break-word;
+    }
+
+    .part-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .part-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .part-chip {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .part-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .part-chip .count {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .part-chip.is-empty {
+      border-style: dashed;
+    }
+
+    .inline-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .inline-form .field {
+      flex: 1 1 240px;
+    }
+
+    .field-error {
+      color: var(--chagrande-ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .link-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .link-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .link-row a {
+      color: var(--accent-ink);
+      word-break: break-all;
+    }
   </style>
 </head>
 <body>
@@ -1348,6 +1478,7 @@
 
       <nav class="desktop-nav" aria-label="Navegação principal">
         <button type="button" data-view="painel">Painel</button>
+        <button type="button" data-view="participante">Meu quadro</button>
         <button type="button" data-view="tarefas">Tarefas</button>
         <button type="button" data-view="compras">Compras</button>
         <button type="button" data-view="rotina">Rotina</button>
@@ -1364,6 +1495,7 @@
 
   <main id="app-main">
     <section class="view stack" id="view-painel" aria-label="Painel"></section>
+    <section class="view stack" id="view-participante" aria-label="Visão por participante" hidden></section>
     <section class="view stack" id="view-tarefas" aria-label="Tarefas" hidden></section>
     <section class="view stack" id="view-compras" aria-label="Compras" hidden></section>
     <section class="view stack" id="view-rotina" aria-label="Rotina" hidden></section>
@@ -1375,6 +1507,10 @@
     <button type="button" data-view="painel">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="5" rx="1.5"></rect><rect x="13" y="10" width="8" height="11" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect></svg>
       <span>Painel</span>
+    </button>
+    <button type="button" data-view="participante">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"></path></svg>
+      <span>Meu</span>
     </button>
     <button type="button" data-view="tarefas">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"></path></svg>
@@ -1403,10 +1539,10 @@
 
   <script>
     'use strict';
-    const DATA = {"meta":{"titulo":"Férias em Família · 2026/2027","subtitulo":"Natal em Maragogi · Réveillon em Chã Grande","periodo":"23/12/2026 a 03/01/2027","fonte":"Notion — Férias em Família · 2026/2027","fonte_url":"https://app.notion.com/p/F-rias-em-Fam-lia-2026-2027-426ff4e64d3481a99612d9ff626bd28e","destinos":[{"nome":"Maragogi","local":"Costa Dourada Village","periodo":"23–27/12/2026","evento":"Natal","auxiliares":["Ângela","Flávia"],"cor":"#0b7285"},{"nome":"Chã Grande","local":"Casa da família","periodo":"27/12/2026–03/01/2027","evento":"Réveillon","auxiliares":["Fabiana","irmã de Fabiana"],"cor":"#a8551a"},{"nome":"Geral","local":"—","periodo":"—","evento":"Comum aos dois destinos","auxiliares":[],"cor":"#6b625c"}],"pessoas":["Amaury","Ana","Bernardo","Charles","Felipe","Joêmia","Lucy","Mônica","Otávio"],"regras":["Registre cada despesa uma vez em Despesas; no quadro de Acertos, informe a parcela devida por cada pessoa ou família.","Rateio livre: não foi presumida divisão igual. Use o mesmo código da despesa (D001, D002…) nos acertos correspondentes.","Inclua também a parcela de quem pagou (devedor = credor); ela não gera reembolso. Registre os pagamentos em \"Reembolsado (R$)\"."]},"tarefas":[{"tarefa":"Decoração","etapa":"Família","equipe":"Adultos","responsavel":"Mônica/Lucy","prazo":null,"status":"Pendente"},{"tarefa":"Jogos, músicas e fotos","etapa":"Família","equipe":"Adolescentes","responsavel":"Otávio/Bernardo/Felipe","prazo":null,"status":"Pendente"},{"tarefa":"Cardápios e ceias","etapa":"Família","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":null,"status":"Pendente"},{"tarefa":"Despesas","etapa":"Família","equipe":"Adultos","responsavel":"Charles","prazo":null,"status":"Pendente"},{"tarefa":"Coordenação e compras","etapa":"Família","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":null,"status":"Pendente"},{"tarefa":"Decoração e ceia de Réveillon","etapa":"Chã Grande","equipe":"Adultos","responsavel":"","prazo":"2026-12-31","status":"Pendente"},{"tarefa":"Ceia de Réveillon","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-31","status":"Pendente"},{"tarefa":"Compras complementares","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Amaury/Charles","prazo":"2026-12-29","status":"Pendente"},{"tarefa":"Decoração da casa","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Mônica/Joêmia/Lucy/Bernardo","prazo":"2026-12-28","status":"Pendente"},{"tarefa":"Fazer pedido de compras para entrega na casa","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Charles","prazo":"2026-12-27","status":"Pendente"},{"tarefa":"Almoço de Natal","etapa":"Maragogi","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-25","status":"Pendente"},{"tarefa":"Brunch e ceia de Natal","etapa":"Maragogi","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-24","status":"Pendente"},{"tarefa":"Decoração de Natal","etapa":"Maragogi","equipe":"Adultos","responsavel":"Mônica/Joêmia/Lucy/Bernardo","prazo":"2026-12-24","status":"Pendente"},{"tarefa":"Organizar bebidas","etapa":"Maragogi","equipe":"Adultos","responsavel":"Charles","prazo":"2026-12-23","status":"Pendente"},{"tarefa":"Organizar a feira","etapa":"Maragogi","equipe":"Adultos","responsavel":"Ana","prazo":"2026-12-23","status":"Pendente"},{"tarefa":"Descarregar a bagagem","etapa":"Maragogi","equipe":"Adolescentes","responsavel":"Otávio, Bernardo e Felipe","prazo":"2026-12-23","status":"Pendente"},{"tarefa":"Separar e organizar jogos e brincadeiras (inclusive amigo secreto)","etapa":"Preparação","equipe":"Adolescentes","responsavel":"Bernardo","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Separar alimentos e utensílios sem glúten","etapa":"Preparação","equipe":"Adultos","responsavel":"Amaury","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Separar medicamentos e kit de primeiros socorros","etapa":"Preparação","equipe":"Adultos","responsavel":"Mônica","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Comprar alimentos frescos","etapa":"Preparação","equipe":"Adultos","responsavel":"Mônica","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Preparar e congelar refeições","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Comprar bebidas e não perecíveis","etapa":"Preparação","equipe":"Adultos","responsavel":"Amaury","prazo":"2026-12-21","status":"Pendente"},{"tarefa":"Organizar presentes e decoração","etapa":"Preparação","equipe":"Adultos","responsavel":"Mônica/Joêmia","prazo":"2026-12-20","status":"Pendente"},{"tarefa":"Elaborar listas de compras por destino","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-15","status":"Pendente"},{"tarefa":"Definir cardápios e ceias","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-10","status":"Pendente"},{"tarefa":"Confirmar hospedagens e auxiliares","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana","prazo":"2026-12-05","status":"Pendente"}],"compras":[{"item":"Limpeza e higiene","categoria":"Limpeza e higiene","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Sem glúten","categoria":"Sem glúten","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Frutas e lanches","categoria":"Frutas e lanches","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Bebidas","categoria":"Bebidas","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Ceia","categoria":"Ceia","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Almoço e jantar","categoria":"Almoço e jantar","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Café da manhã","categoria":"Café da manhã","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Limpeza e higiene","categoria":"Limpeza e higiene","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Sem glúten","categoria":"Sem glúten","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Frutas e lanches","categoria":"Frutas e lanches","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Bebidas","categoria":"Bebidas","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Ceia","categoria":"Ceia","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Almoço e jantar","categoria":"Almoço e jantar","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Café da manhã","categoria":"Café da manhã","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"}],"rotina":[{"atividade":"Ceias e sobras","aux1":"Principal","aux2":"Principal","obs":""},{"atividade":"Roupas e toalhas","aux1":"—","aux2":"Principal","obs":""},{"atividade":"Estoque de alimentos","aux1":"Principal","aux2":"Apoio","obs":""},{"atividade":"Áreas comuns e lazer","aux1":"—","aux2":"Principal","obs":""},{"atividade":"Quartos e banheiros","aux1":"—","aux2":"Principal","obs":""},{"atividade":"Higienização da cozinha","aux1":"Principal","aux2":"Apoio","obs":""},{"atividade":"Mesa e louças","aux1":"Apoio","aux2":"Principal","obs":""},{"atividade":"Almoço e jantar","aux1":"Principal","aux2":"Apoio","obs":""},{"atividade":"Café da manhã","aux1":"Principal","aux2":"Apoio","obs":""}],"despesas":[],"acertos":[],"opcoes":{"etapas":["Preparação","Maragogi","Chã Grande","Família"],"equipes":["Adultos","Adolescentes"],"statusTarefa":["Pendente","Em andamento","Concluído"],"categoriasCompra":["Café da manhã","Almoço e jantar","Ceia","Bebidas","Frutas e lanches","Sem glúten","Limpeza e higiene"],"statusCompra":["Pendente","Comprado","Entregue"],"categoriasDespesa":["Alimentação","Bebidas","Auxiliares","Decoração","Hospedagem","Limpeza","Presentes","Transporte","Outros"],"situacoesDespesa":["A conferir","Conferido","Reembolsado"],"situacoesAcerto":["Em aberto","Pago parcial","Reembolsado"]}};
-    const BUILD_DATE = '28/11/2026 17:21';
+    const DATA = {"meta":{"titulo":"Férias em Família · 2026/2027","subtitulo":"Natal em Maragogi · Réveillon em Chã Grande","periodo":"23/12/2026 a 03/01/2027","fonte":"Notion — Férias em Família · 2026/2027","fonte_url":"https://app.notion.com/p/F-rias-em-Fam-lia-2026-2027-426ff4e64d3481a99612d9ff626bd28e","destinos":[{"nome":"Maragogi","local":"Costa Dourada Village","periodo":"23–27/12/2026","evento":"Natal","auxiliares":["Ângela","Flávia"],"cor":"#0b7285"},{"nome":"Chã Grande","local":"Casa da família","periodo":"27/12/2026–03/01/2027","evento":"Réveillon","auxiliares":["Fabiana","irmã de Fabiana"],"cor":"#a8551a"},{"nome":"Geral","local":"—","periodo":"—","evento":"Comum aos dois destinos","auxiliares":[],"cor":"#6b625c"}],"pessoas":["Amaury","Ana","Bernardo","Charles","Felipe","Joêmia","Lucy","Mônica","Otávio"],"participantes":[{"nome":"Amaury","slug":"amaury","emails":[],"aliases":[]},{"nome":"Ana","slug":"ana","emails":[],"aliases":[]},{"nome":"Bernardo","slug":"bernardo","emails":[],"aliases":[]},{"nome":"Charles","slug":"charles","emails":["charles.santos.lima@gmail.com","chlimavm@gmail.com"],"aliases":[]},{"nome":"Felipe","slug":"felipe","emails":[],"aliases":[]},{"nome":"Joêmia","slug":"joemia","emails":["ajoemia@gmail.com"],"aliases":["Joemia","Ana Joemia","Ana Joêmia"]},{"nome":"Lucy","slug":"lucy","emails":[],"aliases":[]},{"nome":"Mônica","slug":"monica","emails":[],"aliases":["Monica"]},{"nome":"Otávio","slug":"otavio","emails":["otaviomrlima@gmail.com"],"aliases":["Otavio"]}],"regras":["Registre cada despesa uma vez em Despesas; no quadro de Acertos, informe a parcela devida por cada pessoa ou família.","Rateio livre: não foi presumida divisão igual. Use o mesmo código da despesa (D001, D002…) nos acertos correspondentes.","Inclua também a parcela de quem pagou (devedor = credor); ela não gera reembolso. Registre os pagamentos em \"Reembolsado (R$)\"."]},"tarefas":[{"tarefa":"Decoração","etapa":"Família","equipe":"Adultos","responsavel":"Mônica/Lucy","prazo":null,"status":"Pendente"},{"tarefa":"Jogos, músicas e fotos","etapa":"Família","equipe":"Adolescentes","responsavel":"Otávio/Bernardo/Felipe","prazo":null,"status":"Pendente"},{"tarefa":"Cardápios e ceias","etapa":"Família","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":null,"status":"Pendente"},{"tarefa":"Despesas","etapa":"Família","equipe":"Adultos","responsavel":"Charles","prazo":null,"status":"Pendente"},{"tarefa":"Coordenação e compras","etapa":"Família","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":null,"status":"Pendente"},{"tarefa":"Decoração e ceia de Réveillon","etapa":"Chã Grande","equipe":"Adultos","responsavel":"","prazo":"2026-12-31","status":"Pendente"},{"tarefa":"Ceia de Réveillon","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-31","status":"Pendente"},{"tarefa":"Compras complementares","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Amaury/Charles","prazo":"2026-12-29","status":"Pendente"},{"tarefa":"Decoração da casa","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Mônica/Joêmia/Lucy/Bernardo","prazo":"2026-12-28","status":"Pendente"},{"tarefa":"Fazer pedido de compras para entrega na casa","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Charles","prazo":"2026-12-27","status":"Pendente"},{"tarefa":"Almoço de Natal","etapa":"Maragogi","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-25","status":"Pendente"},{"tarefa":"Brunch e ceia de Natal","etapa":"Maragogi","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-24","status":"Pendente"},{"tarefa":"Decoração de Natal","etapa":"Maragogi","equipe":"Adultos","responsavel":"Mônica/Joêmia/Lucy/Bernardo","prazo":"2026-12-24","status":"Pendente"},{"tarefa":"Organizar bebidas","etapa":"Maragogi","equipe":"Adultos","responsavel":"Charles","prazo":"2026-12-23","status":"Pendente"},{"tarefa":"Organizar a feira","etapa":"Maragogi","equipe":"Adultos","responsavel":"Ana","prazo":"2026-12-23","status":"Pendente"},{"tarefa":"Descarregar a bagagem","etapa":"Maragogi","equipe":"Adolescentes","responsavel":"Otávio, Bernardo e Felipe","prazo":"2026-12-23","status":"Pendente"},{"tarefa":"Separar e organizar jogos e brincadeiras (inclusive amigo secreto)","etapa":"Preparação","equipe":"Adolescentes","responsavel":"Bernardo","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Separar alimentos e utensílios sem glúten","etapa":"Preparação","equipe":"Adultos","responsavel":"Amaury","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Separar medicamentos e kit de primeiros socorros","etapa":"Preparação","equipe":"Adultos","responsavel":"Mônica","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Comprar alimentos frescos","etapa":"Preparação","equipe":"Adultos","responsavel":"Mônica","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Preparar e congelar refeições","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Comprar bebidas e não perecíveis","etapa":"Preparação","equipe":"Adultos","responsavel":"Amaury","prazo":"2026-12-21","status":"Pendente"},{"tarefa":"Organizar presentes e decoração","etapa":"Preparação","equipe":"Adultos","responsavel":"Mônica/Joêmia","prazo":"2026-12-20","status":"Pendente"},{"tarefa":"Elaborar listas de compras por destino","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-15","status":"Pendente"},{"tarefa":"Definir cardápios e ceias","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-10","status":"Pendente"},{"tarefa":"Confirmar hospedagens e auxiliares","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana","prazo":"2026-12-05","status":"Pendente"}],"compras":[{"item":"Limpeza e higiene","categoria":"Limpeza e higiene","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Sem glúten","categoria":"Sem glúten","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Frutas e lanches","categoria":"Frutas e lanches","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Bebidas","categoria":"Bebidas","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Ceia","categoria":"Ceia","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Almoço e jantar","categoria":"Almoço e jantar","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Café da manhã","categoria":"Café da manhã","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Limpeza e higiene","categoria":"Limpeza e higiene","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Sem glúten","categoria":"Sem glúten","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Frutas e lanches","categoria":"Frutas e lanches","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Bebidas","categoria":"Bebidas","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Ceia","categoria":"Ceia","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Almoço e jantar","categoria":"Almoço e jantar","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Café da manhã","categoria":"Café da manhã","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"}],"rotina":[{"atividade":"Ceias e sobras","aux1":"Principal","aux2":"Principal","obs":""},{"atividade":"Roupas e toalhas","aux1":"—","aux2":"Principal","obs":""},{"atividade":"Estoque de alimentos","aux1":"Principal","aux2":"Apoio","obs":""},{"atividade":"Áreas comuns e lazer","aux1":"—","aux2":"Principal","obs":""},{"atividade":"Quartos e banheiros","aux1":"—","aux2":"Principal","obs":""},{"atividade":"Higienização da cozinha","aux1":"Principal","aux2":"Apoio","obs":""},{"atividade":"Mesa e louças","aux1":"Apoio","aux2":"Principal","obs":""},{"atividade":"Almoço e jantar","aux1":"Principal","aux2":"Apoio","obs":""},{"atividade":"Café da manhã","aux1":"Principal","aux2":"Apoio","obs":""}],"despesas":[],"acertos":[],"opcoes":{"etapas":["Preparação","Maragogi","Chã Grande","Família"],"equipes":["Adultos","Adolescentes"],"statusTarefa":["Pendente","Em andamento","Concluído"],"categoriasCompra":["Café da manhã","Almoço e jantar","Ceia","Bebidas","Frutas e lanches","Sem glúten","Limpeza e higiene"],"statusCompra":["Pendente","Comprado","Entregue"],"categoriasDespesa":["Alimentação","Bebidas","Auxiliares","Decoração","Hospedagem","Limpeza","Presentes","Transporte","Outros"],"situacoesDespesa":["A conferir","Conferido","Reembolsado"],"situacoesAcerto":["Em aberto","Pago parcial","Reembolsado"]}};
+    const BUILD_DATE = '28/11/2026 17:32';
     const STORAGE_KEY = 'ferias-2026-2027-v1';
-    const VIEWS = ['painel', 'tarefas', 'compras', 'rotina', 'financeiro', 'sobre'];
+    const VIEWS = ['painel', 'participante', 'tarefas', 'compras', 'rotina', 'financeiro', 'sobre'];
     const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
     const UI = {
@@ -1416,6 +1552,10 @@
       finTab: 'despesas',
       despesaFilters: { q: '', destino: '', situacao: '' },
       acertoFilters: { pessoa: '', situacao: '' },
+      participanteEmailInput: '',
+      participanteErro: '',
+      participanteErroEmail: '',
+      editandoEmailParticipante: false,
       editingDespesaId: null,
       editingAcertoId: null,
       toastTimer: null
@@ -1532,6 +1672,8 @@
         comprasExtras: [],
         despesas: [],
         acertos: [],
+        participante: '',
+        emails: {},
         tema: prefersDark ? 'dark' : 'light'
       };
     }
@@ -1552,6 +1694,8 @@
         if (Array.isArray(parsed.comprasExtras)) base.comprasExtras = parsed.comprasExtras;
         if (Array.isArray(parsed.despesas)) base.despesas = parsed.despesas;
         if (Array.isArray(parsed.acertos)) base.acertos = parsed.acertos;
+        if (typeof parsed.participante === 'string') base.participante = parsed.participante;
+        if (isPlainObject(parsed.emails)) base.emails = parsed.emails;
         if (parsed.tema === 'light' || parsed.tema === 'dark') base.tema = parsed.tema;
       } catch (err) {
         return base;
@@ -1632,6 +1776,322 @@
           status: override || t.status
         };
       });
+    }
+
+    /* ---------- Visão por participante (filtro por e-mail) ---------- */
+
+    function participantes() {
+      return (DATA.meta && DATA.meta.participantes) || [];
+    }
+
+    function emailsParticipante(p) {
+      if (!p) return [];
+      const override = STATE.emails ? STATE.emails[p.nome] : '';
+      const lista = override ? [override] : (p.emails || []);
+      return lista.filter(Boolean);
+    }
+
+    function emailPrincipal(p) {
+      return emailsParticipante(p)[0] || '';
+    }
+
+    function participantePorEmail(email) {
+      const alvo = norm(email);
+      if (!alvo || alvo.indexOf('@') === -1) return null;
+      const achados = participantes().filter(function (p) {
+        return emailsParticipante(p).some(function (e) { return norm(e) === alvo; });
+      });
+      return achados.length === 1 ? achados[0] : null;
+    }
+
+    function participantePorRef(ref) {
+      const alvo = norm(ref);
+      if (!alvo) return null;
+      const achados = participantes().filter(function (p) {
+        if (norm(p.slug || '') === alvo) return true;
+        if (norm(p.nome) === alvo) return true;
+        return emailsParticipante(p).some(function (e) { return norm(e) === alvo; });
+      });
+      return achados[0] || null;
+    }
+
+    function participanteAtual() {
+      if (!STATE.participante) return null;
+      const achados = participantes().filter(function (p) { return p.nome === STATE.participante; });
+      return achados[0] || null;
+    }
+
+    function nomesResponsavel(texto) {
+      return String(texto == null ? '' : texto)
+        .split(/[\/,&;+]|\s+e\s+/i)
+        .map(norm)
+        .filter(Boolean);
+    }
+
+    function ehResponsavelDe(texto, p) {
+      if (!p) return false;
+      const alvos = [norm(p.nome)].concat((p.aliases || []).map(norm));
+      return nomesResponsavel(texto).some(function (tk) { return alvos.indexOf(tk) !== -1; });
+    }
+
+    function tarefasDoParticipante(p) {
+      if (!p) return [];
+      return getTarefas().filter(function (t) { return ehResponsavelDe(t.responsavel, p); });
+    }
+
+    function comprasDoParticipante(p) {
+      if (!p) return [];
+      return getCompras().filter(function (c) { return ehResponsavelDe(c.responsavel, p); });
+    }
+
+    function statusChipClass(status) {
+      if (status === 'Concluído' || status === 'Entregue') return 'chip chip-ok';
+      if (status === 'Em andamento' || status === 'Comprado') return 'chip chip-warn';
+      return 'chip';
+    }
+
+    function linkParticipante(p) {
+      const base = String(location.href).split('#')[0];
+      if (!p) return base + '#participante';
+      const email = emailPrincipal(p);
+      if (email) return base + '#participante?email=' + encodeURIComponent(email);
+      return base + '#participante/' + encodeURIComponent(p.slug || norm(p.nome));
+    }
+
+    function hashParticipante(p) {
+      if (!p) return '#participante';
+      const email = emailPrincipal(p);
+      if (email) return '#participante?email=' + encodeURIComponent(email);
+      return '#participante/' + encodeURIComponent(p.slug || norm(p.nome));
+    }
+
+    function inicialDe(nome) {
+      const s = String(nome || '').trim();
+      return s ? s.charAt(0).toUpperCase() : '?';
+    }
+
+    function copiarTexto(texto) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(function () {
+          announce('Link copiado.');
+        }, function () {
+          announce(texto);
+        });
+        return;
+      }
+      announce(texto);
+    }
+
+    function irParaHash(h) {
+      if (location.hash === h) {
+        syncFromHash();
+      } else {
+        location.hash = h;
+      }
+    }
+
+    function selecionarParticipante(nome) {
+      const p = participantes().filter(function (x) { return x.nome === nome; })[0];
+      if (!p) return;
+      STATE.participante = p.nome;
+      saveState();
+      UI.participanteErro = '';
+      UI.participanteErroEmail = '';
+      irParaHash(hashParticipante(p));
+    }
+
+    function renderParticipante() {
+      const el = document.getElementById('view-participante');
+      const lista = participantes();
+      const p = participanteAtual();
+      const email = p ? emailPrincipal(p) : '';
+
+      if (!p) {
+        const cadastrados = [];
+        lista.forEach(function (x) {
+          emailsParticipante(x).forEach(function (e) { cadastrados.push(e); });
+        });
+
+        const chips = lista.map(function (x) {
+          const total = tarefasDoParticipante(x).length;
+          const semEmail = !emailPrincipal(x);
+          return '<button type="button" class="part-chip' + (semEmail ? ' is-empty' : '') + '" data-part="' + esc(x.nome) + '">' +
+            esc(x.nome) +
+            '<span class="count">' + total + (total === 1 ? ' tarefa' : ' tarefas') + (semEmail ? ' · sem e-mail' : '') + '</span>' +
+          '</button>';
+        }).join('');
+
+        el.innerHTML =
+          '<section class="card stack" aria-label="Entrar com e-mail">' +
+            '<div class="card-header"><h1>Visão por participante</h1></div>' +
+            '<p class="kpi-sub">Informe o seu e-mail para ver só as tarefas atribuídas a você. O e-mail funciona como identificação — nada é enviado para fora deste aparelho.</p>' +
+            '<form class="inline-form" id="form-participante-email" novalidate>' +
+              '<div class="field">' +
+                '<label for="p-email">Seu e-mail</label>' +
+                '<input id="p-email" name="email" class="input" type="email" inputmode="email" autocomplete="email" placeholder="nome@exemplo.com" value="' + esc(UI.participanteEmailInput) + '">' +
+              '</div>' +
+              '<button type="submit" class="btn btn-primary">Ver minhas tarefas</button>' +
+            '</form>' +
+            (UI.participanteErro ? '<p class="field-error" role="alert">' + esc(UI.participanteErro) + '</p>' : '') +
+            (cadastrados.length
+              ? '<p class="kpi-sub">E-mails cadastrados: ' + esc(cadastrados.join(' · ')) + '</p>'
+              : '<p class="kpi-sub">Nenhum e-mail cadastrado ainda — escolha um participante abaixo.</p>') +
+          '</section>' +
+          '<section class="card stack" aria-label="Participantes">' +
+            '<div class="card-header"><h2>Ou escolha um participante</h2><span class="kpi-sub nums">' + lista.length + ' pessoas</span></div>' +
+            '<div class="part-grid">' + chips + '</div>' +
+            '<p class="kpi-sub">Quem ainda não tem e-mail cadastrado abre o quadro pelo link direto e define o e-mail dentro do próprio quadro.</p>' +
+          '</section>';
+        return;
+      }
+
+      const tarefas = tarefasDoParticipante(p).sort(function (a, b) {
+        if (a.prazo && b.prazo) {
+          const cmp = String(a.prazo).localeCompare(String(b.prazo));
+          return cmp !== 0 ? cmp : a.idx - b.idx;
+        }
+        if (a.prazo && !b.prazo) return -1;
+        if (!a.prazo && b.prazo) return 1;
+        return a.idx - b.idx;
+      });
+
+      const total = tarefas.length;
+      const concluidas = tarefas.filter(function (t) { return t.status === 'Concluído'; }).length;
+      const andamento = tarefas.filter(function (t) { return t.status === 'Em andamento'; }).length;
+      const pendentes = tarefas.filter(function (t) { return t.status === 'Pendente'; }).length;
+      const pct = total ? Math.round((concluidas / total) * 100) : 0;
+      const proxima = tarefas.filter(function (t) {
+        return t.prazo && t.status !== 'Concluído';
+      })[0] || null;
+
+      const compras = comprasDoParticipante(p);
+      const semDono = getTarefas().filter(function (t) {
+        return !String(t.responsavel || '').trim();
+      }).length;
+
+      const grupos = [];
+      const grupoMap = {};
+      tarefas.forEach(function (t) {
+        const key = t.prazo || '__sem_prazo__';
+        if (!grupoMap[key]) {
+          grupoMap[key] = { key: key, label: t.prazo ? formatGroupDate(t.prazo) : 'Sem prazo', items: [] };
+          grupos.push(grupoMap[key]);
+        }
+        grupoMap[key].items.push(t);
+      });
+
+      const tarefasHtml = grupos.length
+        ? grupos.map(function (g) {
+            return '<div class="group-block">' +
+              '<h3 class="group-title">' + esc(g.label) + '</h3>' +
+              g.items.map(function (t) {
+                const doneClass = t.status === 'Concluído' ? ' is-done' : '';
+                return '<article class="task-card' + doneClass + '">' +
+                  '<div class="task-top">' +
+                    '<div>' +
+                      '<div class="task-title">' + esc(t.tarefa) + '</div>' +
+                      '<div class="task-meta" style="margin-top:6px">' +
+                        '<span class="' + destinoChipClass(t.etapa) + '">' + esc(t.etapa) + '</span>' +
+                        '<span class="chip">' + esc(t.equipe) + '</span>' +
+                        '<span>' + esc(t.responsavel || 'Sem responsável') + '</span>' +
+                        '<span class="nums">' + esc(formatShortDate(t.prazo)) + '</span>' +
+                      '</div>' +
+                    '</div>' +
+                    '<button type="button" class="status-cycle-btn" data-status="' + esc(t.status) + '" data-cycle-task="' + t.idx + '" aria-label="Ciclar status da tarefa ' + esc(t.tarefa) + '">' + esc(t.status) + '</button>' +
+                  '</div>' +
+                '</article>';
+              }).join('') +
+            '</div>';
+          }).join('')
+        : '<div class="empty-state"><p>Nenhuma tarefa atribuída a ' + esc(p.nome) + ' até agora.</p><button type="button" class="btn" data-goto="tarefas">Ver todas as tarefas</button></div>';
+
+      const emailBlock =
+        '<details class="card"' + (email ? '' : ' open') + '>' +
+          '<summary class="card-header">' +
+            '<h2>E-mail de ' + esc(p.nome) + '</h2>' +
+            '<span class="summary-toggle">' + (email ? 'alterar' : 'definir') + '</span>' +
+          '</summary>' +
+          '<form class="inline-form" id="form-participante-email-edit" novalidate>' +
+            '<div class="field">' +
+              '<label for="p-email-edit">E-mail que identifica esta pessoa</label>' +
+              '<input id="p-email-edit" name="email" class="input" type="email" inputmode="email" autocomplete="email" placeholder="nome@exemplo.com" value="' + esc(email) + '">' +
+            '</div>' +
+            '<button type="submit" class="btn">Salvar e-mail</button>' +
+          '</form>' +
+          (UI.participanteErroEmail ? '<p class="field-error" role="alert">' + esc(UI.participanteErroEmail) + '</p>' : '') +
+          '<p class="kpi-sub">Fica gravado só neste aparelho e é o que gera o link direto desta pessoa.</p>' +
+        '</details>';
+
+      const comprasHtml = compras.length
+        ? '<details class="card">' +
+            '<summary class="card-header">' +
+              '<h2>Compras sob sua responsabilidade</h2>' +
+              '<span class="summary-toggle nums">' + compras.length + '</span>' +
+            '</summary>' +
+            '<ul class="link-list">' + compras.map(function (c) {
+              return '<li class="link-row">' +
+                '<div>' +
+                  '<strong>' + esc(c.item) + '</strong>' +
+                  '<div class="kpi-sub">' + esc(c.destino) + (c.quantidade ? ' · ' + esc(c.quantidade) : '') + '</div>' +
+                '</div>' +
+                '<span class="' + statusChipClass(c.status) + '">' + esc(c.status) + '</span>' +
+              '</li>';
+            }).join('') + '</ul>' +
+          '</details>'
+        : '';
+
+      el.innerHTML =
+        '<section class="card part-hero" aria-label="Participante selecionado">' +
+          '<div class="part-id">' +
+            '<span class="part-avatar" aria-hidden="true">' + esc(inicialDe(p.nome)) + '</span>' +
+            '<div>' +
+              '<div class="part-name">' + esc(p.nome) + '</div>' +
+              '<div class="part-email">' + (email ? esc(email) : 'E-mail não cadastrado') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="part-actions">' +
+            '<button type="button" class="btn btn-sm" data-part-trocar="1">Trocar participante</button>' +
+            '<button type="button" class="btn btn-sm" data-part-copiar="1">Copiar meu link</button>' +
+          '</div>' +
+        '</section>' +
+
+        '<section class="kpi-grid" aria-label="Resumo de ' + esc(p.nome) + '">' +
+          '<div class="kpi-card">' +
+            '<span class="kpi-label">Minhas tarefas</span>' +
+            '<div class="kpi-value nums">' + total + '</div>' +
+            '<span class="kpi-sub">' + pendentes + (pendentes === 1 ? ' pendente' : ' pendentes') + ' · ' + andamento + ' em andamento</span>' +
+          '</div>' +
+          '<div class="kpi-card">' +
+            '<span class="kpi-label">Concluídas</span>' +
+            '<div class="kpi-value nums">' + concluidas + ' / ' + total + '</div>' +
+            '<div class="progress-track" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso das tarefas de ' + esc(p.nome) + '">' +
+              '<div class="progress-fill" style="width:' + pct + '%"></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="kpi-card">' +
+            '<span class="kpi-label">Próxima tarefa</span>' +
+            '<div class="kpi-value nums">' + (proxima ? esc(formatShortDate(proxima.prazo)) : '—') + '</div>' +
+            '<span class="kpi-sub">' + (proxima ? esc(proxima.tarefa) : 'Nada com prazo em aberto') + '</span>' +
+          '</div>' +
+          '<div class="kpi-card">' +
+            '<span class="kpi-label">Compras</span>' +
+            '<div class="kpi-value nums">' + compras.length + '</div>' +
+            '<span class="kpi-sub">' + compras.filter(function (c) { return c.status === 'Pendente'; }).length + ' pendentes</span>' +
+          '</div>' +
+        '</section>' +
+
+        emailBlock +
+
+        '<section class="stack" aria-label="Minhas tarefas">' + tarefasHtml + '</section>' +
+
+        comprasHtml +
+
+        (semDono
+          ? '<section class="card"><div class="card-header"><h2>Sem responsável</h2></div>' +
+              '<p class="kpi-sub">' + semDono + (semDono === 1 ? ' tarefa ainda não tem' : ' tarefas ainda não têm') + ' responsável definido — por isso não aparece no quadro de ninguém.</p>' +
+              '<button type="button" class="btn btn-sm" data-goto="tarefas" style="margin-top:10px">Ver todas as tarefas</button>' +
+            '</section>'
+          : '');
     }
 
     function getCompras() {
@@ -1954,6 +2414,15 @@
         return '<li>' + esc(r) + '</li>';
       }).join('');
 
+      const participantesHtml = participantes().map(function (x) {
+        const minhas = tarefasDoParticipante(x);
+        const abertas = minhas.filter(function (t) { return t.status !== 'Concluído'; }).length;
+        return '<button type="button" class="part-chip" data-part="' + esc(x.nome) + '">' +
+          esc(x.nome) +
+          '<span class="count">' + abertas + (abertas === 1 ? ' aberta' : ' abertas') + '</span>' +
+        '</button>';
+      }).join('');
+
       el.innerHTML =
 
         '<section class="kpi-grid" aria-label="Indicadores">' +
@@ -1989,6 +2458,15 @@
         '<section aria-label="Cronograma por destino">' +
           '<div class="card-header"><h2>Cronograma por destino</h2></div>' +
           '<div class="grid-2">' + destinosHtml + '</div>' +
+        '</section>' +
+
+        '<section class="card" aria-label="Quadro por participante">' +
+          '<div class="card-header">' +
+            '<h2>Quadro por participante</h2>' +
+            '<button type="button" class="btn btn-sm" data-goto="participante">Abrir “Meu quadro”</button>' +
+          '</div>' +
+          '<p class="kpi-sub" style="margin-bottom:12px">Cada pessoa tem um quadro com as tarefas dela. O acesso é pelo e-mail cadastrado.</p>' +
+          '<div class="part-grid">' + participantesHtml + '</div>' +
         '</section>' +
 
         '<section class="card" aria-label="Próximos compromissos">' +
@@ -2820,6 +3298,20 @@
       const comprasBaseCount = (DATA.compras || []).length;
       const rotinaCount = (DATA.rotina || []).length;
 
+      const linksHtml = participantes().map(function (p) {
+        const url = linkParticipante(p);
+        return '<li class="link-row">' +
+          '<div>' +
+            '<strong>' + esc(p.nome) + '</strong>' +
+            '<div class="kpi-sub">' + esc(emailPrincipal(p) || 'sem e-mail — link pelo nome') + '</div>' +
+          '</div>' +
+          '<div class="part-actions">' +
+            '<a class="btn btn-sm" href="' + esc(url) + '">Abrir</a>' +
+            '<button type="button" class="btn btn-sm" data-copy-link="' + esc(url) + '">Copiar</button>' +
+          '</div>' +
+        '</li>';
+      }).join('');
+
       el.innerHTML =
         '<section class="card stack">' +
           '<h1>Sobre o aplicativo</h1>' +
@@ -2831,6 +3323,12 @@
             '<span class="chip">' + comprasBaseCount + ' itens base</span>' +
             '<span class="chip">' + rotinaCount + ' rotinas</span>' +
           '</div>' +
+        '</section>' +
+
+        '<section class="card stack">' +
+          '<h2>Links do quadro por participante</h2>' +
+          '<p class="kpi-sub">Compartilhe cada link com a pessoa: abre direto o quadro com as tarefas dela. Quem tem e-mail entra pelo e-mail; quem ainda não tem entra pelo nome e define o e-mail dentro do quadro.</p>' +
+          '<ul class="link-list">' + linksHtml + '</ul>' +
         '</section>' +
 
         '<section class="card stack">' +
@@ -2855,6 +3353,7 @@
 
     function renderView(v) {
       if (v === 'painel') renderPainel();
+      else if (v === 'participante') renderParticipante();
       else if (v === 'tarefas') renderTarefas();
       else if (v === 'compras') renderCompras();
       else if (v === 'rotina') renderRotina();
@@ -2862,9 +3361,13 @@
       else if (v === 'sobre') renderSobre();
     }
 
-    function parseHashView() {
-      const raw = String(location.hash || '').replace(/^#/, '').split('/')[0].toLowerCase();
-      return VIEWS.indexOf(raw) !== -1 ? raw : 'painel';
+    function parseHashRoute() {
+      const raw = String(location.hash || '').replace(/^#/, '');
+      const qi = raw.indexOf('?');
+      const path = qi === -1 ? raw : raw.slice(0, qi);
+      const query = new URLSearchParams(qi === -1 ? '' : raw.slice(qi + 1));
+      const segs = path.split('/').filter(Boolean).map(function (s) { return s.toLowerCase(); });
+      return { segs: segs, query: query };
     }
 
     function goView(v, opts) {
@@ -2884,8 +3387,11 @@
         }
       });
 
-      if ((!opts || !opts.fromHash) && location.hash !== '#' + target) {
-        location.hash = '#' + target;
+      if (!opts || !opts.fromHash) {
+        const h = target === 'participante' ? hashParticipante(participanteAtual()) : '#' + target;
+        if (location.hash !== h) {
+          location.hash = h;
+        }
       }
 
       renderView(target);
@@ -2895,7 +3401,27 @@
     }
 
     function syncFromHash() {
-      goView(parseHashView(), { fromHash: true });
+      const route = parseHashRoute();
+      let view = route.segs.length && VIEWS.indexOf(route.segs[0]) !== -1 ? route.segs[0] : '';
+      const email = route.query.get('email') || new URLSearchParams(location.search).get('email') || '';
+
+      if (view === 'participante' || (!view && email)) {
+        const ref = route.segs[1] || '';
+        let p = email ? participantePorEmail(email) : null;
+        if (!p && ref) p = participantePorRef(ref);
+        if (p) {
+          STATE.participante = p.nome;
+          UI.participanteErro = '';
+          saveState();
+        } else if (email) {
+          STATE.participante = '';
+          UI.participanteErro = 'E-mail não cadastrado: ' + email + '. Escolha um participante abaixo ou cadastre o e-mail no quadro da pessoa.';
+          UI.participanteEmailInput = email;
+        }
+        if (!view) view = 'participante';
+      }
+
+      goView(view || 'painel', { fromHash: true });
     }
 
     function bindEvents() {
@@ -2915,6 +3441,34 @@
         const cycleTaskBtn = ev.target.closest('[data-cycle-task]');
         if (cycleTaskBtn) {
           cycleTarefaStatus(Number(cycleTaskBtn.getAttribute('data-cycle-task')));
+          return;
+        }
+
+        const partBtn = ev.target.closest('[data-part]');
+        if (partBtn) {
+          selecionarParticipante(partBtn.getAttribute('data-part'));
+          return;
+        }
+
+        if (ev.target.closest('[data-part-trocar]')) {
+          STATE.participante = '';
+          saveState();
+          UI.participanteErro = '';
+          UI.participanteErroEmail = '';
+          UI.participanteEmailInput = '';
+          irParaHash('#participante');
+          return;
+        }
+
+        if (ev.target.closest('[data-part-copiar]')) {
+          const atual = participanteAtual();
+          if (atual) copiarTexto(linkParticipante(atual));
+          return;
+        }
+
+        const copiarLinkBtn = ev.target.closest('[data-copy-link]');
+        if (copiarLinkBtn) {
+          copiarTexto(copiarLinkBtn.getAttribute('data-copy-link'));
           return;
         }
 
@@ -3067,6 +3621,14 @@
           renderFinanceiro();
           return;
         }
+        if (el.id === 'p-email') {
+          UI.participanteEmailInput = el.value;
+          return;
+        }
+        if (el.id === 'p-email-edit') {
+          UI.participanteErroEmail = '';
+          return;
+        }
         const qtyKey = el.getAttribute('data-compra-qty');
         if (qtyKey) {
           updateCompraItem(qtyKey, { quantidade: el.value });
@@ -3098,6 +3660,52 @@
       });
 
       document.addEventListener('submit', function (ev) {
+        if (ev.target.id === 'form-participante-email') {
+          ev.preventDefault();
+          const valor = String(new FormData(ev.target).get('email') || '').trim();
+          UI.participanteEmailInput = valor;
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor)) {
+            UI.participanteErro = 'Informe um e-mail válido (ex.: nome@exemplo.com).';
+            renderParticipante();
+            return;
+          }
+          const p = participantePorEmail(valor);
+          if (!p) {
+            UI.participanteErro = 'E-mail não cadastrado: ' + valor + '. Escolha o seu nome abaixo, abra o quadro e use “E-mail de …” para cadastrar.';
+            renderParticipante();
+            announce('E-mail não cadastrado.');
+            return;
+          }
+          selecionarParticipante(p.nome);
+          announce('Quadro de ' + p.nome + ' aberto.');
+          return;
+        }
+
+        if (ev.target.id === 'form-participante-email-edit') {
+          ev.preventDefault();
+          const atual = participanteAtual();
+          if (!atual) return;
+          const valor = String(new FormData(ev.target).get('email') || '').trim();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor)) {
+            UI.participanteErroEmail = 'Informe um e-mail válido (ex.: nome@exemplo.com).';
+            renderParticipante();
+            return;
+          }
+          const outro = participantePorEmail(valor);
+          if (outro && outro.nome !== atual.nome) {
+            UI.participanteErroEmail = 'Este e-mail já identifica ' + outro.nome + '.';
+            renderParticipante();
+            return;
+          }
+          STATE.emails[atual.nome] = valor;
+          saveState();
+          UI.participanteErroEmail = '';
+          UI.participanteErro = '';
+          announce('E-mail de ' + atual.nome + ' salvo.');
+          irParaHash(hashParticipante(atual));
+          return;
+        }
+
         if (ev.target.id === 'form-add-compra') {
           ev.preventDefault();
           const fd = new FormData(ev.target);
