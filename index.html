@@ -264,6 +264,61 @@
       display: none;
     }
 
+    /* Indicador de sincronização entre aparelhos */
+    .sync-pill {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      flex: 0 0 auto;
+    }
+
+    .sync-pill:hover {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    .sync-pill i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      display: block;
+      flex: 0 0 8px;
+    }
+
+    .sync-pill[data-state="ok"] i { background: var(--ok); }
+
+    .sync-pill[data-state="enviando"] i,
+    .sync-pill[data-state="conectando"] i { background: var(--warn); }
+
+    .sync-pill[data-state="offline"] {
+      color: var(--chagrande-ink);
+      background: var(--chagrande-soft);
+      border-color: transparent;
+    }
+
+    .sync-pill[data-state="offline"] i { background: var(--chagrande); }
+
+    .sync-pill-label {
+      display: none;
+    }
+
+    @media (min-width: 700px) {
+      .sync-pill-label {
+        display: inline;
+      }
+    }
+
     /* Bottom Tabbar (mobile) */
     .tabbar {
       position: fixed;
@@ -1492,6 +1547,10 @@
         <button type="button" data-view="sobre">Sobre</button>
       </nav>
 
+      <button type="button" class="sync-pill" id="sync-pill" data-state="conectando" role="status" aria-live="polite" title="Sincronização entre aparelhos">
+        <i aria-hidden="true"></i><span class="sync-pill-label" id="sync-pill-label">conectando…</span>
+      </button>
+
       <button type="button" class="theme-btn" id="theme-toggle" aria-label="Alternar tema claro e escuro" aria-pressed="false">
         <span id="theme-icon" aria-hidden="true"></span>
         <span class="theme-btn-label" id="theme-label">Escuro</span>
@@ -1546,7 +1605,7 @@
   <script>
     'use strict';
     const DATA = {"meta":{"titulo":"Férias em Família · 2026/2027","subtitulo":"Natal em Maragogi · Réveillon em Chã Grande","periodo":"23/12/2026 a 03/01/2027","fonte":"Notion — Férias em Família · 2026/2027","fonte_url":"https://app.notion.com/p/F-rias-em-Fam-lia-2026-2027-426ff4e64d3481a99612d9ff626bd28e","destinos":[{"nome":"Maragogi","local":"Costa Dourada Village","periodo":"23–27/12/2026","evento":"Natal","auxiliares":["Ângela","Flávia"],"cor":"#0b7285"},{"nome":"Chã Grande","local":"Casa da família","periodo":"27/12/2026–03/01/2027","evento":"Réveillon","auxiliares":["Fabiana","irmã de Fabiana"],"cor":"#a8551a"},{"nome":"Geral","local":"—","periodo":"—","evento":"Comum aos dois destinos","auxiliares":[],"cor":"#6b625c"}],"pessoas":["Amaury","Ana","Bernardo","Charles","Felipe","Joêmia","Lucy","Mônica","Otávio"],"participantes":[{"nome":"Amaury","slug":"amaury","emails":["amauryxavier@gmail.com"],"aliases":[]},{"nome":"Ana","slug":"ana","emails":["anaharchambois@gmail.com"],"aliases":[]},{"nome":"Bernardo","slug":"bernardo","emails":["bernardoharchambois@gmail.com"],"aliases":[]},{"nome":"Charles","slug":"charles","emails":["charles.santos.lima@gmail.com","chlimavm@gmail.com"],"aliases":[]},{"nome":"Felipe","slug":"felipe","emails":["felipeharchambois@gmail.com"],"aliases":[]},{"nome":"Joêmia","slug":"joemia","emails":["ajoemia@gmail.com"],"aliases":["Joemia","Ana Joemia","Ana Joêmia"]},{"nome":"Lucy","slug":"lucy","emails":["lucyharchambois@gmail.com"],"aliases":[]},{"nome":"Mônica","slug":"monica","emails":["monicaharchambois@gmail.com"],"aliases":["Monica"]},{"nome":"Otávio","slug":"otavio","emails":["otaviomrlima@gmail.com"],"aliases":["Otavio"]}],"regras":["Registre cada despesa uma vez em Despesas; no quadro de Acertos, informe a parcela devida por cada pessoa ou família.","Rateio livre: não foi presumida divisão igual. Use o mesmo código da despesa (D001, D002…) nos acertos correspondentes.","Inclua também a parcela de quem pagou (devedor = credor); ela não gera reembolso. Registre os pagamentos em \"Reembolsado (R$)\"."]},"tarefas":[{"tarefa":"Decoração","etapa":"Família","equipe":"Adultos","responsavel":"Mônica/Lucy","prazo":null,"status":"Pendente"},{"tarefa":"Jogos, músicas e fotos","etapa":"Família","equipe":"Adolescentes","responsavel":"Otávio/Bernardo/Felipe","prazo":null,"status":"Pendente"},{"tarefa":"Cardápios e ceias","etapa":"Família","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":null,"status":"Pendente"},{"tarefa":"Despesas","etapa":"Família","equipe":"Adultos","responsavel":"Charles","prazo":null,"status":"Pendente"},{"tarefa":"Coordenação e compras","etapa":"Família","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":null,"status":"Pendente"},{"tarefa":"Decoração e ceia de Réveillon","etapa":"Chã Grande","equipe":"Adultos","responsavel":"","prazo":"2026-12-31","status":"Pendente"},{"tarefa":"Ceia de Réveillon","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-31","status":"Pendente"},{"tarefa":"Compras complementares","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Amaury/Charles","prazo":"2026-12-29","status":"Pendente"},{"tarefa":"Decoração da casa","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Mônica/Joêmia/Lucy/Bernardo","prazo":"2026-12-28","status":"Pendente"},{"tarefa":"Fazer pedido de compras para entrega na casa","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Charles","prazo":"2026-12-27","status":"Pendente"},{"tarefa":"Almoço de Natal","etapa":"Maragogi","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-25","status":"Pendente"},{"tarefa":"Brunch e ceia de Natal","etapa":"Maragogi","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-24","status":"Pendente"},{"tarefa":"Decoração de Natal","etapa":"Maragogi","equipe":"Adultos","responsavel":"Mônica/Joêmia/Lucy/Bernardo","prazo":"2026-12-24","status":"Pendente"},{"tarefa":"Organizar bebidas","etapa":"Maragogi","equipe":"Adultos","responsavel":"Charles","prazo":"2026-12-23","status":"Pendente"},{"tarefa":"Organizar a feira","etapa":"Maragogi","equipe":"Adultos","responsavel":"Ana","prazo":"2026-12-23","status":"Pendente"},{"tarefa":"Descarregar a bagagem","etapa":"Maragogi","equipe":"Adolescentes","responsavel":"Otávio, Bernardo e Felipe","prazo":"2026-12-23","status":"Pendente"},{"tarefa":"Separar e organizar jogos e brincadeiras (inclusive amigo secreto)","etapa":"Preparação","equipe":"Adolescentes","responsavel":"Bernardo","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Separar alimentos e utensílios sem glúten","etapa":"Preparação","equipe":"Adultos","responsavel":"Amaury","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Separar medicamentos e kit de primeiros socorros","etapa":"Preparação","equipe":"Adultos","responsavel":"Mônica","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Comprar alimentos frescos","etapa":"Preparação","equipe":"Adultos","responsavel":"Mônica","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Preparar e congelar refeições","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Comprar bebidas e não perecíveis","etapa":"Preparação","equipe":"Adultos","responsavel":"Amaury","prazo":"2026-12-21","status":"Pendente"},{"tarefa":"Organizar presentes e decoração","etapa":"Preparação","equipe":"Adultos","responsavel":"Mônica/Joêmia","prazo":"2026-12-20","status":"Pendente"},{"tarefa":"Elaborar listas de compras por destino","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-15","status":"Pendente"},{"tarefa":"Definir cardápios e ceias","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-10","status":"Pendente"},{"tarefa":"Confirmar hospedagens e auxiliares","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana","prazo":"2026-12-05","status":"Pendente"}],"compras":[{"item":"Limpeza e higiene","categoria":"Limpeza e higiene","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Sem glúten","categoria":"Sem glúten","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Frutas e lanches","categoria":"Frutas e lanches","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Bebidas","categoria":"Bebidas","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Ceia","categoria":"Ceia","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Almoço e jantar","categoria":"Almoço e jantar","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Café da manhã","categoria":"Café da manhã","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Limpeza e higiene","categoria":"Limpeza e higiene","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Sem glúten","categoria":"Sem glúten","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Frutas e lanches","categoria":"Frutas e lanches","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Bebidas","categoria":"Bebidas","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Ceia","categoria":"Ceia","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Almoço e jantar","categoria":"Almoço e jantar","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Café da manhã","categoria":"Café da manhã","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"}],"rotina":[{"atividade":"Ceias e sobras","aux1":"Principal","aux2":"Principal","obs":""},{"atividade":"Roupas e toalhas","aux1":"—","aux2":"Principal","obs":""},{"atividade":"Estoque de alimentos","aux1":"Principal","aux2":"Apoio","obs":""},{"atividade":"Áreas comuns e lazer","aux1":"—","aux2":"Principal","obs":""},{"atividade":"Quartos e banheiros","aux1":"—","aux2":"Principal","obs":""},{"atividade":"Higienização da cozinha","aux1":"Principal","aux2":"Apoio","obs":""},{"atividade":"Mesa e louças","aux1":"Apoio","aux2":"Principal","obs":""},{"atividade":"Almoço e jantar","aux1":"Principal","aux2":"Apoio","obs":""},{"atividade":"Café da manhã","aux1":"Principal","aux2":"Apoio","obs":""}],"despesas":[],"acertos":[],"opcoes":{"etapas":["Preparação","Maragogi","Chã Grande","Família"],"equipes":["Adultos","Adolescentes"],"statusTarefa":["Pendente","Em andamento","Concluído"],"categoriasCompra":["Café da manhã","Almoço e jantar","Ceia","Bebidas","Frutas e lanches","Sem glúten","Limpeza e higiene"],"statusCompra":["Pendente","Comprado","Entregue"],"categoriasDespesa":["Alimentação","Bebidas","Auxiliares","Decoração","Hospedagem","Limpeza","Presentes","Transporte","Outros"],"situacoesDespesa":["A conferir","Conferido","Reembolsado"],"situacoesAcerto":["Em aberto","Pago parcial","Reembolsado"]}};
-    const BUILD_DATE = '28/11/2026 17:54';
+    const BUILD_DATE = '08/12/2026 11:40';
     const STORAGE_KEY = 'ferias-2026-2027-v1';
     const VIEWS = ['painel', 'participante', 'tarefas', 'compras', 'rotina', 'financeiro', 'sobre'];
     const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -1708,12 +1767,295 @@
       return base;
     }
 
-    function saveState() {
+    function salvarLocal() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+        return true;
       } catch (err) {
         announce('Não foi possível salvar no armazenamento local.');
+        return false;
       }
+    }
+
+    function saveState() {
+      salvarLocal();
+      sincronizarLocal();
+    }
+
+    /* ---------- Sincronização entre aparelhos ----------
+       O servidor guarda, para cada chave (uma tarefa, uma compra, uma despesa,
+       um acerto, um e-mail), o último valor e o carimbo de tempo. Dois aparelhos
+       podem alterar coisas diferentes ao mesmo tempo sem um apagar o outro.
+       O localStorage continua sendo a cópia local: o app funciona offline e
+       envia o que ficou pendente quando a rede volta. */
+    const SYNC = {
+      url: 'https://ferias.srv1329311.hstgr.cloud',
+      room: 'ferias2027-familia',
+      token: 'b0ec849ed08d7b32a3a63d5914edab3e123d77007c37461a',
+      ativo: location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'
+    };
+    const TS_KEY = STORAGE_KEY + '.ts';
+    let tsMap = {};
+    try { tsMap = JSON.parse(localStorage.getItem(TS_KEY) || '{}') || {}; } catch (e) { tsMap = {}; }
+
+    let syncConfirmado = {};  // chave -> último valor confirmado pelo servidor
+    let syncPendente = {};    // chave -> {v, ts} aguardando envio
+    let syncEnviando = false;
+    let syncTimerEnvio = null;
+    let syncTimer = null;
+    let syncUltimoPull = 0;
+    let syncRenderPendente = false;
+
+    function achatarEstado() {
+      const o = {};
+      Object.keys(STATE.tarefas || {}).forEach(function (k) {
+        o['t:' + k] = String(STATE.tarefas[k]);
+      });
+      Object.keys(STATE.compras || {}).forEach(function (k) {
+        o['c:' + k] = JSON.stringify(STATE.compras[k]);
+      });
+      (STATE.comprasExtras || []).forEach(function (c) {
+        if (c && c.id) o['x:' + c.id] = JSON.stringify(c);
+      });
+      (STATE.despesas || []).forEach(function (d) {
+        if (d && d.id) o['d:' + d.id] = JSON.stringify(d);
+      });
+      (STATE.acertos || []).forEach(function (a) {
+        if (a && a.id) o['a:' + a.id] = JSON.stringify(a);
+      });
+      Object.keys(STATE.emails || {}).forEach(function (n) {
+        const v = STATE.emails[n];
+        if (v) o['e:' + n] = String(v);
+      });
+      return o;
+    }
+
+    function jsonOuNulo(v) {
+      if (v === null || v === undefined) return null;
+      try { return JSON.parse(v); } catch (e) { return null; }
+    }
+
+    function upsertLista(lista, id, registro) {
+      const pos = lista.findIndex(function (item) { return item && item.id === id; });
+      if (registro === null) {
+        if (pos !== -1) lista.splice(pos, 1);
+        return;
+      }
+      if (pos === -1) lista.push(registro); else lista[pos] = registro;
+    }
+
+    function aplicarPlano(plano) {
+      Object.keys(plano).forEach(function (k) {
+        const v = plano[k];
+        const prefixo = k.slice(0, 2);
+        const id = k.slice(2);
+        if (prefixo === 't:') {
+          if (v === null) delete STATE.tarefas[id]; else STATE.tarefas[id] = String(v);
+        } else if (prefixo === 'c:') {
+          const rec = jsonOuNulo(v);
+          if (rec === null) delete STATE.compras[id]; else STATE.compras[id] = rec;
+        } else if (prefixo === 'x:') {
+          upsertLista(STATE.comprasExtras, id, jsonOuNulo(v));
+        } else if (prefixo === 'd:') {
+          upsertLista(STATE.despesas, id, jsonOuNulo(v));
+        } else if (prefixo === 'a:') {
+          upsertLista(STATE.acertos, id, jsonOuNulo(v));
+        } else if (prefixo === 'e:') {
+          if (v === null || v === '') delete STATE.emails[id]; else STATE.emails[id] = String(v);
+        }
+      });
+    }
+
+    function salvarTs() {
+      try { localStorage.setItem(TS_KEY, JSON.stringify(tsMap)); } catch (e) {}
+    }
+
+    function definirStatusSync(estado) {
+      const pill = document.getElementById('sync-pill');
+      const label = document.getElementById('sync-pill-label');
+      if (!pill || !label) return;
+      pill.setAttribute('data-state', estado);
+      const rotulos = {
+        ok: 'sincronizado',
+        enviando: 'salvando…',
+        offline: 'offline · salvo aqui',
+        conectando: 'conectando…',
+        local: 'só este aparelho'
+      };
+      label.textContent = rotulos[estado] || '—';
+      pill.title = estado === 'offline'
+        ? 'Sem conexão com o servidor. Os lançamentos estão salvos neste aparelho e sobem quando a rede voltar.'
+        : 'Lançamentos compartilhados entre os aparelhos. Toque para sincronizar agora.';
+    }
+
+    function digitando() {
+      const el = document.activeElement;
+      if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;
+      return !!(UI.editingDespesaId || UI.editingAcertoId);
+    }
+
+    function renderSePossivel() {
+      if (!syncRenderPendente || digitando()) return;
+      syncRenderPendente = false;
+      renderView(UI.currentView);
+    }
+
+    function marcarAlteracoes() {
+      const agora = achatarEstado();
+      Object.keys(agora).forEach(function (k) {
+        if (syncConfirmado[k] === agora[k]) { delete syncPendente[k]; return; }
+        const ts = Math.max(Date.now(), (tsMap[k] || 0) + 1);
+        syncPendente[k] = { v: agora[k], ts: ts };
+        tsMap[k] = ts;
+      });
+      Object.keys(syncConfirmado).forEach(function (k) {
+        if (syncConfirmado[k] === null) return;
+        if (Object.prototype.hasOwnProperty.call(agora, k)) return;
+        const ts = Math.max(Date.now(), (tsMap[k] || 0) + 1);
+        syncPendente[k] = { v: null, ts: ts };
+        tsMap[k] = ts;
+      });
+      salvarTs();
+    }
+
+    function sincronizarLocal() {
+      if (!SYNC.ativo) return;
+      marcarAlteracoes();
+      clearTimeout(syncTimerEnvio);
+      syncTimerEnvio = setTimeout(enviarPendencias, 700);
+    }
+
+    function enviarPendencias() {
+      if (!SYNC.ativo || syncEnviando) return Promise.resolve();
+      const lote = Object.assign({}, syncPendente);
+      const chaves = Object.keys(lote);
+      if (!chaves.length) { definirStatusSync('ok'); return Promise.resolve(); }
+      const corpo = { room: SYNC.room, kv: {} };
+      chaves.forEach(function (k) { corpo.kv[k] = [lote[k].v, lote[k].ts]; });
+      syncEnviando = true;
+      definirStatusSync('enviando');
+      return fetch(SYNC.url + '/api/state', {
+        method: 'POST',
+        cache: 'no-store',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json', 'X-Sync-Token': SYNC.token },
+        body: JSON.stringify(corpo)
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (dados) {
+        chaves.forEach(function (k) {
+          syncConfirmado[k] = lote[k].v;
+          if (syncPendente[k] && syncPendente[k].ts === lote[k].ts) delete syncPendente[k];
+        });
+        if (dados && dados.kv) aplicarResposta(dados.kv, false);
+        salvarTs();
+        definirStatusSync('ok');
+      }).catch(function () {
+        definirStatusSync('offline');
+      }).then(function () {
+        syncEnviando = false;
+        if (Object.keys(syncPendente).length) setTimeout(enviarPendencias, 6000);
+        renderSePossivel();
+      });
+    }
+
+    function aplicarResposta(remoto, permitirRender) {
+      const antes = achatarEstado();
+      const plano = {};
+      let mudou = false;
+      Object.keys(remoto).forEach(function (k) {
+        const v = remoto[k][0];
+        const ts = remoto[k][1];
+        syncConfirmado[k] = v;
+        if (!(ts > (tsMap[k] || 0))) return;
+        tsMap[k] = ts;
+        delete syncPendente[k];
+        plano[k] = v;
+        const atual = Object.prototype.hasOwnProperty.call(antes, k) ? antes[k] : null;
+        if (atual !== v) mudou = true;
+      });
+      salvarTs();
+      if (!mudou) return false;
+      aplicarPlano(plano);
+      salvarLocal();
+      if (permitirRender !== false) {
+        if (digitando()) { syncRenderPendente = true; return true; }
+        renderView(UI.currentView);
+      }
+      return true;
+    }
+
+    function puxar(forcar) {
+      if (!SYNC.ativo) return Promise.resolve(false);
+      const agora = Date.now();
+      if (!forcar && agora - syncUltimoPull < 2500) return Promise.resolve(false);
+      syncUltimoPull = agora;
+      return fetch(SYNC.url + '/api/state?room=' + encodeURIComponent(SYNC.room), {
+        headers: { 'X-Sync-Token': SYNC.token },
+        cache: 'no-store'
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (dados) {
+        const remoto = (dados && dados.kv) || {};
+        const local = achatarEstado();
+        const mudou = aplicarResposta(remoto, true);
+        // chaves que só existem neste aparelho (primeiro envio depois de instalar/entrar)
+        Object.keys(local).forEach(function (k) {
+          if (k in remoto) return;
+          if (syncPendente[k] || syncConfirmado[k] !== undefined) return;
+          const ts = Date.now();
+          syncPendente[k] = { v: local[k], ts: ts };
+          tsMap[k] = ts;
+        });
+        salvarTs();
+        definirStatusSync(Object.keys(syncPendente).length ? 'enviando' : 'ok');
+        return mudou;
+      }).catch(function () {
+        definirStatusSync('offline');
+        return false;
+      });
+    }
+
+    function sincronizarAgora() {
+      if (!SYNC.ativo) { definirStatusSync('local'); return; }
+      definirStatusSync('conectando');
+      puxar(true).then(function () { return enviarPendencias(); });
+    }
+
+    function iniciarSync() {
+      const pill = document.getElementById('sync-pill');
+      if (pill) {
+        pill.addEventListener('click', sincronizarAgora);
+      }
+      if (!SYNC.ativo) { definirStatusSync('local'); return; }
+      puxar(true).then(function () { return enviarPendencias(); });
+      clearInterval(syncTimer);
+      syncTimer = setInterval(function () {
+        if (document.visibilityState === 'visible') {
+          puxar(false).then(function () { return enviarPendencias(); });
+        }
+      }, 15000);
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') sincronizarAgora();
+      });
+      window.addEventListener('online', sincronizarAgora);
+      window.addEventListener('focus', sincronizarAgora);
+      window.addEventListener('pagehide', function () {
+        if (!Object.keys(syncPendente).length) return;
+        const corpo = { room: SYNC.room, token: SYNC.token, kv: {} };
+        Object.keys(syncPendente).forEach(function (k) {
+          corpo.kv[k] = [syncPendente[k].v, syncPendente[k].ts];
+        });
+        try {
+          fetch(SYNC.url + '/api/state', {
+            method: 'POST', keepalive: true, cache: 'no-store',
+            headers: { 'Content-Type': 'application/json', 'X-Sync-Token': SYNC.token },
+            body: JSON.stringify(corpo)
+          });
+        } catch (e) {}
+      });
     }
 
     function announce(message) {
@@ -3350,8 +3692,11 @@
           '<ul class="rules-list">' +
             '<li><strong>Fonte original:</strong> <a href="' + esc(fonteUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(DATA.meta.fonte) + '</a></li>' +
             '<li><strong>Build gerado em:</strong> <span class="nums">' + esc(BUILD_DATE) + '</span></li>' +
-            '<li><strong>Armazenamento local:</strong> todas as alterações (tarefas, compras, despesas, acertos e tema) ficam gravadas apenas neste aparelho, no <code>localStorage</code>.</li>' +
-            '<li><strong>Zero envio externo:</strong> o aplicativo não transmite nenhum dado para servidores externos. Use o backup em JSON na aba Financeiro se quiser copiar seus lançamentos para outro aparelho.</li>' +
+            '<li><strong>Sincronização entre aparelhos:</strong> ' + (SYNC.ativo
+              ? 'as alterações (tarefas, compras, despesas, acertos e e-mails) são enviadas para um servidor da família e chegam aos outros aparelhos. O ponto colorido no alto da tela mostra o estado: <em>verde</em> sincronizado, <em>amarelo</em> salvando, <em>vermelho</em> offline — toque nele para sincronizar na hora.'
+              : 'indisponível nesta forma de abertura (arquivo local). Abra pela internet para compartilhar entre aparelhos.') + '</li>' +
+            '<li><strong>Sem conexão:</strong> continua funcionando. O que for marcado fica guardado no aparelho e sobe quando a internet volta; a cópia local (<code>localStorage</code>) nunca é apagada pela sincronização.</li>' +
+            '<li><strong>Conflito:</strong> se duas pessoas mudarem o mesmo item, vale a alteração mais recente. Itens diferentes marcados em aparelhos diferentes se somam — nada é perdido.</li>' +
           '</ul>' +
         '</section>';
     }
@@ -3820,6 +4165,7 @@
       applyTheme(STATE.tema);
       bindEvents();
       syncFromHash();
+      iniciarSync();
     }
 
     init();
