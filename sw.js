@@ -1,5 +1,5 @@
-const VERSION = 'a36fd4497f1d';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+const VERSION = 'c1402d78f31a';
+const SHELL = ['./', './index.html', './nota.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (ev) => {
   ev.waitUntil(
@@ -29,10 +29,10 @@ self.addEventListener('fetch', (ev) => {
       fetch(req)
         .then((res) => {
           const c = res.clone();
-          caches.open(VERSION).then((k) => k.put('./index.html', c));
+          caches.open(VERSION).then((k) => k.put(req, c));
           return res;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
     );
     return;
   }
