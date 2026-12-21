@@ -1851,7 +1851,7 @@
   <script>
   (function () {
     "use strict";
-    var DADOS = {"pessoas":["Amaury","Ana","Bernardo","Charles","Felipe","Joêmia","Lucy","Mônica","Otávio"],"categorias":["Alimentação","Bebidas","Auxiliares","Decoração","Hospedagem","Limpeza","Presentes","Transporte","Outros"],"destinos":["Maragogi","Chã Grande","Geral"],"situacoes":["A conferir","Conferido","Reembolsado"],"situacaoPadrao":"A conferir","destinoPadrao":"Geral","proximoCodigo":"D003","build":"21/12/2026 17:33","sync":{"url":"https://ferias.srv1329311.hstgr.cloud","room":"ferias2027-familia","token":"b0ec849ed08d7b32a3a63d5914edab3e123d77007c37461a"}};
+    var DADOS = {"pessoas":["Amaury","Ana","Bernardo","Charles","Felipe","Joêmia","Lucy","Mônica","Otávio"],"categorias":["Alimentação","Bebidas","Auxiliares","Decoração","Hospedagem","Limpeza","Presentes","Transporte","Outros"],"destinos":["Maragogi","Chã Grande","Geral"],"situacoes":["A conferir","Conferido","Reembolsado"],"situacaoPadrao":"A conferir","destinoPadrao":"Geral","proximoCodigo":"D003","build":"21/12/2026 17:37","sync":{"url":"https://ferias.srv1329311.hstgr.cloud","room":"ferias2027-familia","token":"b0ec849ed08d7b32a3a63d5914edab3e123d77007c37461a"}};
     var LIMITE_BYTES = 8 * 1024 * 1024;
     var IMAGENS = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif" };
 
@@ -2075,7 +2075,7 @@
       $("form-nota").classList.add("oculto");
       var s = $("sucesso");
       s.classList.remove("oculto");
-      $("ok-codigo").textContent = json.codigo || "";
+      $("ok-codigo").textContent = json.codigo || "Na fila";
       var partes = [json.descricao, json.pagoPor, json.valorFormatado].filter(Boolean);
       $("ok-resumo").textContent = partes.join(" · ");
       if (json.pageUrl) {
@@ -2084,9 +2084,11 @@
       } else {
         $("ok-notion").classList.add("oculto");
       }
-      $("rodape-msg").textContent = json.notion === false
-        ? "A nota foi guardada no servidor e entra no Notion automaticamente na próxima tentativa."
-        : "Registrada na base 💸 Despesas do Notion, com a nota anexada.";
+      $("rodape-msg").textContent = json.pendente
+        ? "A nota foi guardada no servidor. O código e a linha no Notion entram automaticamente em instantes."
+        : (json.notion === false
+          ? "A nota foi guardada no servidor e entra no Notion automaticamente na próxima tentativa."
+          : "Registrada na base 💸 Despesas do Notion, com a nota anexada.");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 

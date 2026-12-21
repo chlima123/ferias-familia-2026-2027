@@ -1,4 +1,4 @@
-const VERSION = 'c1402d78f31a';
+const VERSION = '258790a421f5';
 const SHELL = ['./', './index.html', './nota.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (ev) => {
