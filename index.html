@@ -332,7 +332,7 @@
       border-top: 1px solid var(--border);
       padding: 4px 6px calc(6px + env(safe-area-inset-bottom));
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(8, 1fr);
       gap: 2px;
     }
 
@@ -1392,7 +1392,14 @@
 
     /* Visão por participante */
     .tabbar button {
-      font-size: 0.68rem;
+      font-size: 0.64rem;
+      padding: 6px 1px 4px;
+    }
+
+    .tabbar button span {
+      max-width: 100%;
+      overflow-wrap: break-word;
+      text-align: center;
     }
 
     .part-hero {
@@ -1519,6 +1526,91 @@
       color: var(--accent-ink);
       word-break: break-all;
     }
+
+    /* Cardápio */
+    .cap-meals {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cap-meal {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .cap-meal-name {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-ink);
+    }
+
+    .cap-meal-desc {
+      margin: 6px 0 0;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .cap-nota {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var(--ink-muted);
+    }
+
+    .cap-table-wrap {
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .cap-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .cap-table th,
+    .cap-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      font-size: 0.9rem;
+    }
+
+    .cap-table th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
+    }
+
+    .cap-table th.cap-qtd,
+    .cap-table td.cap-qtd {
+      width: 42%;
+      color: var(--ink-muted);
+    }
+
+    .cap-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .cap-group + .cap-group {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .cap-group h3 {
+      margin: 0 0 10px;
+    }
   </style>
 </head>
 <body>
@@ -1542,6 +1634,7 @@
         <button type="button" data-view="participante">Meu quadro</button>
         <button type="button" data-view="tarefas">Tarefas</button>
         <button type="button" data-view="compras">Compras</button>
+        <button type="button" data-view="cardapio">Cardápio</button>
         <button type="button" data-view="rotina">Rotina</button>
         <button type="button" data-view="financeiro">Financeiro</button>
         <button type="button" data-view="sobre">Sobre</button>
@@ -1563,6 +1656,7 @@
     <section class="view stack" id="view-participante" aria-label="Visão por participante" hidden></section>
     <section class="view stack" id="view-tarefas" aria-label="Tarefas" hidden></section>
     <section class="view stack" id="view-compras" aria-label="Compras" hidden></section>
+    <section class="view stack" id="view-cardapio" aria-label="Cardápio" hidden></section>
     <section class="view stack" id="view-rotina" aria-label="Rotina" hidden></section>
     <section class="view stack" id="view-financeiro" aria-label="Financeiro" hidden></section>
     <section class="view stack" id="view-sobre" aria-label="Sobre" hidden></section>
@@ -1585,6 +1679,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h15l-1.5 8.5a2 2 0 0 1-2 1.5H9a2 2 0 0 1-2-1.6L5 3H2"></path><circle cx="9.5" cy="20" r="1.5"></circle><circle cx="17.5" cy="20" r="1.5"></circle></svg>
       <span>Compras</span>
     </button>
+    <button type="button" data-view="cardapio">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v7a2.5 2.5 0 0 0 5 0V3M8.5 10.5V21"></path><path d="M18.5 3c-1.3 1.8-2 3.6-2 6.2 0 1.6.8 2.6 2 2.6s2-1 2-2.6C20.5 6.6 19.8 4.8 18.5 3z"></path><path d="M18.5 11.8V21"></path></svg>
+      <span>Cardápio</span>
+    </button>
     <button type="button" data-view="rotina">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
       <span>Rotina</span>
@@ -1604,10 +1702,10 @@
 
   <script>
     'use strict';
-    const DATA = {"meta":{"titulo":"Férias em Família · 2026/2027","subtitulo":"Natal em Maragogi · Réveillon em Chã Grande","periodo":"23/12/2026 a 03/01/2027","fonte":"Notion — Férias em Família · 2026/2027","fonte_url":"https://app.notion.com/p/F-rias-em-Fam-lia-2026-2027-426ff4e64d3481a99612d9ff626bd28e","destinos":[{"nome":"Maragogi","local":"Costa Dourada Village","periodo":"23–27/12/2026","evento":"Natal","auxiliares":["Ângela","Flávia"],"cor":"#0b7285"},{"nome":"Chã Grande","local":"Casa da família","periodo":"27/12/2026–03/01/2027","evento":"Réveillon","auxiliares":["Fabiana","irmã de Fabiana"],"cor":"#a8551a"},{"nome":"Geral","local":"—","periodo":"—","evento":"Comum aos dois destinos","auxiliares":[],"cor":"#6b625c"}],"pessoas":["Amaury","Ana","Bernardo","Charles","Felipe","Joêmia","Lucy","Mônica","Otávio"],"participantes":[{"nome":"Amaury","slug":"amaury","emails":["amauryxavier@gmail.com"],"aliases":[]},{"nome":"Ana","slug":"ana","emails":["anaharchambois@gmail.com"],"aliases":[]},{"nome":"Bernardo","slug":"bernardo","emails":["bernardoharchambois@gmail.com"],"aliases":[]},{"nome":"Charles","slug":"charles","emails":["charles.santos.lima@gmail.com","chlimavm@gmail.com"],"aliases":[]},{"nome":"Felipe","slug":"felipe","emails":["felipeharchambois@gmail.com"],"aliases":[]},{"nome":"Joêmia","slug":"joemia","emails":["ajoemia@gmail.com"],"aliases":["Joemia","Ana Joemia","Ana Joêmia"]},{"nome":"Lucy","slug":"lucy","emails":["lucyharchambois@gmail.com"],"aliases":[]},{"nome":"Mônica","slug":"monica","emails":["monicaharchambois@gmail.com"],"aliases":["Monica"]},{"nome":"Otávio","slug":"otavio","emails":["otaviomrlima@gmail.com"],"aliases":["Otavio"]}],"regras":["Registre cada despesa uma vez em Despesas; no quadro de Acertos, informe a parcela devida por cada pessoa ou família.","Rateio livre: não foi presumida divisão igual. Use o mesmo código da despesa (D001, D002…) nos acertos correspondentes.","Inclua também a parcela de quem pagou (devedor = credor); ela não gera reembolso. Registre os pagamentos em \"Reembolsado (R$)\"."]},"tarefas":[{"tarefa":"Decoração","etapa":"Família","equipe":"Adultos","responsavel":"Mônica/Lucy","prazo":null,"status":"Pendente"},{"tarefa":"Jogos, músicas e fotos","etapa":"Família","equipe":"Adolescentes","responsavel":"Otávio/Bernardo/Felipe","prazo":null,"status":"Pendente"},{"tarefa":"Cardápios e ceias","etapa":"Família","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":null,"status":"Pendente"},{"tarefa":"Despesas","etapa":"Família","equipe":"Adultos","responsavel":"Charles","prazo":null,"status":"Pendente"},{"tarefa":"Coordenação e compras","etapa":"Família","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":null,"status":"Pendente"},{"tarefa":"Decoração e ceia de Réveillon","etapa":"Chã Grande","equipe":"Adultos","responsavel":"","prazo":"2026-12-31","status":"Pendente"},{"tarefa":"Ceia de Réveillon","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-31","status":"Pendente"},{"tarefa":"Compras complementares","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Amaury/Charles","prazo":"2026-12-29","status":"Pendente"},{"tarefa":"Decoração da casa","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Mônica/Joêmia/Lucy/Bernardo","prazo":"2026-12-28","status":"Pendente"},{"tarefa":"Fazer pedido de compras para entrega na casa","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Charles","prazo":"2026-12-27","status":"Pendente"},{"tarefa":"Almoço de Natal","etapa":"Maragogi","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-25","status":"Pendente"},{"tarefa":"Brunch e ceia de Natal","etapa":"Maragogi","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-24","status":"Pendente"},{"tarefa":"Decoração de Natal","etapa":"Maragogi","equipe":"Adultos","responsavel":"Mônica/Joêmia/Lucy/Bernardo","prazo":"2026-12-24","status":"Pendente"},{"tarefa":"Organizar bebidas","etapa":"Maragogi","equipe":"Adultos","responsavel":"Charles","prazo":"2026-12-23","status":"Pendente"},{"tarefa":"Organizar a feira","etapa":"Maragogi","equipe":"Adultos","responsavel":"Ana","prazo":"2026-12-23","status":"Pendente"},{"tarefa":"Descarregar a bagagem","etapa":"Maragogi","equipe":"Adolescentes","responsavel":"Otávio, Bernardo e Felipe","prazo":"2026-12-23","status":"Pendente"},{"tarefa":"Separar e organizar jogos e brincadeiras (inclusive amigo secreto)","etapa":"Preparação","equipe":"Adolescentes","responsavel":"Bernardo","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Separar alimentos e utensílios sem glúten","etapa":"Preparação","equipe":"Adultos","responsavel":"Amaury","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Separar medicamentos e kit de primeiros socorros","etapa":"Preparação","equipe":"Adultos","responsavel":"Mônica","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Comprar alimentos frescos","etapa":"Preparação","equipe":"Adultos","responsavel":"Mônica","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Preparar e congelar refeições","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-22","status":"Pendente"},{"tarefa":"Comprar bebidas e não perecíveis","etapa":"Preparação","equipe":"Adultos","responsavel":"Amaury","prazo":"2026-12-21","status":"Pendente"},{"tarefa":"Organizar presentes e decoração","etapa":"Preparação","equipe":"Adultos","responsavel":"Mônica/Joêmia","prazo":"2026-12-20","status":"Pendente"},{"tarefa":"Elaborar listas de compras por destino","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-15","status":"Pendente"},{"tarefa":"Definir cardápios e ceias","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-10","status":"Pendente"},{"tarefa":"Confirmar hospedagens e auxiliares","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana","prazo":"2026-12-05","status":"Pendente"}],"compras":[{"item":"Limpeza e higiene","categoria":"Limpeza e higiene","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Sem glúten","categoria":"Sem glúten","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Frutas e lanches","categoria":"Frutas e lanches","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Bebidas","categoria":"Bebidas","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Ceia","categoria":"Ceia","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Almoço e jantar","categoria":"Almoço e jantar","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Café da manhã","categoria":"Café da manhã","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Limpeza e higiene","categoria":"Limpeza e higiene","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Sem glúten","categoria":"Sem glúten","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Frutas e lanches","categoria":"Frutas e lanches","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Bebidas","categoria":"Bebidas","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Ceia","categoria":"Ceia","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Almoço e jantar","categoria":"Almoço e jantar","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"item":"Café da manhã","categoria":"Café da manhã","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"}],"rotina":[{"atividade":"Ceias e sobras","aux1":"Principal","aux2":"Principal","obs":""},{"atividade":"Roupas e toalhas","aux1":"—","aux2":"Principal","obs":""},{"atividade":"Estoque de alimentos","aux1":"Principal","aux2":"Apoio","obs":""},{"atividade":"Áreas comuns e lazer","aux1":"—","aux2":"Principal","obs":""},{"atividade":"Quartos e banheiros","aux1":"—","aux2":"Principal","obs":""},{"atividade":"Higienização da cozinha","aux1":"Principal","aux2":"Apoio","obs":""},{"atividade":"Mesa e louças","aux1":"Apoio","aux2":"Principal","obs":""},{"atividade":"Almoço e jantar","aux1":"Principal","aux2":"Apoio","obs":""},{"atividade":"Café da manhã","aux1":"Principal","aux2":"Apoio","obs":""}],"despesas":[],"acertos":[],"opcoes":{"etapas":["Preparação","Maragogi","Chã Grande","Família"],"equipes":["Adultos","Adolescentes"],"statusTarefa":["Pendente","Em andamento","Concluído"],"categoriasCompra":["Café da manhã","Almoço e jantar","Ceia","Bebidas","Frutas e lanches","Sem glúten","Limpeza e higiene"],"statusCompra":["Pendente","Comprado","Entregue"],"categoriasDespesa":["Alimentação","Bebidas","Auxiliares","Decoração","Hospedagem","Limpeza","Presentes","Transporte","Outros"],"situacoesDespesa":["A conferir","Conferido","Reembolsado"],"situacoesAcerto":["Em aberto","Pago parcial","Reembolsado"]}};
-    const BUILD_DATE = '08/12/2026 11:40';
+    const DATA = {"meta":{"titulo":"Férias em Família · 2026/2027","subtitulo":"Natal em Maragogi · Réveillon em Chã Grande","periodo":"23/12/2026 a 03/01/2027","fonte":"Notion — Férias em Família · 2026/2027","fonte_url":"https://app.notion.com/p/F-rias-em-Fam-lia-2026-2027-426ff4e64d3481a99612d9ff626bd28e","destinos":[{"nome":"Maragogi","local":"Costa Dourada Village","periodo":"23–27/12/2026","evento":"Natal","auxiliares":["Ângela","Flávia"],"cor":"#0b7285"},{"nome":"Chã Grande","local":"Casa da família","periodo":"27/12/2026–03/01/2027","evento":"Réveillon","auxiliares":["Fabiana","irmã de Fabiana"],"cor":"#a8551a"},{"nome":"Geral","local":"—","periodo":"—","evento":"Comum aos dois destinos","auxiliares":[],"cor":"#6b625c"}],"pessoas":["Amaury","Ana","Bernardo","Charles","Felipe","Joêmia","Lucy","Mônica","Otávio"],"participantes":[{"nome":"Amaury","slug":"amaury","emails":["amauryxavier@gmail.com"],"aliases":[]},{"nome":"Ana","slug":"ana","emails":["anaharchambois@gmail.com"],"aliases":[]},{"nome":"Bernardo","slug":"bernardo","emails":["bernardoharchambois@gmail.com"],"aliases":[]},{"nome":"Charles","slug":"charles","emails":["charles.santos.lima@gmail.com","chlimavm@gmail.com"],"aliases":[]},{"nome":"Felipe","slug":"felipe","emails":["felipeharchambois@gmail.com"],"aliases":[]},{"nome":"Joêmia","slug":"joemia","emails":["ajoemia@gmail.com"],"aliases":["Joemia","Ana Joemia","Ana Joêmia"]},{"nome":"Lucy","slug":"lucy","emails":["lucyharchambois@gmail.com"],"aliases":[]},{"nome":"Mônica","slug":"monica","emails":["monicaharchambois@gmail.com"],"aliases":["Monica"]},{"nome":"Otávio","slug":"otavio","emails":["otaviomrlima@gmail.com"],"aliases":["Otavio"]}],"regras":["Registre cada despesa uma vez em Despesas; no quadro de Acertos, informe a parcela devida por cada pessoa ou família.","Rateio livre: não foi presumida divisão igual. Use o mesmo código da despesa (D001, D002…) nos acertos correspondentes.","Inclua também a parcela de quem pagou (devedor = credor); ela não gera reembolso. Registre os pagamentos em \"Reembolsado (R$)\"."]},"tarefas":[{"id":"t5ec28f9278","tarefa":"Decoração","etapa":"Família","equipe":"Adultos","responsavel":"Mônica/Lucy","prazo":null,"status":"Pendente"},{"id":"teb946d60d5","tarefa":"Jogos, músicas e fotos","etapa":"Família","equipe":"Adolescentes","responsavel":"Otávio/Bernardo/Felipe","prazo":null,"status":"Pendente"},{"id":"t4a0f936fbe","tarefa":"Cardápios e ceias","etapa":"Família","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":null,"status":"Pendente"},{"id":"td3ca41a367","tarefa":"Despesas","etapa":"Família","equipe":"Adultos","responsavel":"Charles","prazo":null,"status":"Pendente"},{"id":"taaa6ebf437","tarefa":"Coordenação e compras","etapa":"Família","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":null,"status":"Pendente"},{"id":"t194789350f","tarefa":"Decoração e ceia de Réveillon","etapa":"Chã Grande","equipe":"Adultos","responsavel":"","prazo":"2026-12-31","status":"Pendente"},{"id":"t4daebdd167","tarefa":"Ceia de Réveillon","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-31","status":"Pendente"},{"id":"t3fbd8fd03d","tarefa":"Compras complementares","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Amaury/Charles","prazo":"2026-12-29","status":"Pendente"},{"id":"t040dc3433f","tarefa":"Decoração da casa","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Mônica/Joêmia/Lucy/Bernardo","prazo":"2026-12-28","status":"Pendente"},{"id":"t8d8519c827","tarefa":"Fazer pedido de compras para entrega na casa","etapa":"Chã Grande","equipe":"Adultos","responsavel":"Charles","prazo":"2026-12-27","status":"Pendente"},{"id":"t639c1dea6c","tarefa":"Almoço de Natal","etapa":"Maragogi","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-25","status":"Pendente"},{"id":"t100ef5867c","tarefa":"Brunch e ceia de Natal","etapa":"Maragogi","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-24","status":"Pendente"},{"id":"tb30acd5c05","tarefa":"Decoração de Natal","etapa":"Maragogi","equipe":"Adultos","responsavel":"Mônica/Joêmia/Lucy/Bernardo","prazo":"2026-12-24","status":"Pendente"},{"id":"ta6a88b5284","tarefa":"Organizar bebidas","etapa":"Maragogi","equipe":"Adultos","responsavel":"Charles","prazo":"2026-12-23","status":"Pendente"},{"id":"t4f7367e77f","tarefa":"Organizar a feira","etapa":"Maragogi","equipe":"Adultos","responsavel":"Ana","prazo":"2026-12-23","status":"Pendente"},{"id":"tc4b69e3f62","tarefa":"Descarregar a bagagem","etapa":"Maragogi","equipe":"Adolescentes","responsavel":"Otávio, Bernardo e Felipe","prazo":"2026-12-23","status":"Pendente"},{"id":"t173596d3e3","tarefa":"Separar e organizar jogos e brincadeiras (inclusive amigo secreto)","etapa":"Preparação","equipe":"Adolescentes","responsavel":"Bernardo","prazo":"2026-12-22","status":"Pendente"},{"id":"tc5864f2a31","tarefa":"Separar alimentos e utensílios sem glúten","etapa":"Preparação","equipe":"Adultos","responsavel":"Amaury","prazo":"2026-12-22","status":"Pendente"},{"id":"t16e8dc53f3","tarefa":"Separar medicamentos e kit de primeiros socorros","etapa":"Preparação","equipe":"Adultos","responsavel":"Mônica","prazo":"2026-12-22","status":"Pendente"},{"id":"t54265efaac","tarefa":"Comprar alimentos frescos","etapa":"Preparação","equipe":"Adultos","responsavel":"Mônica","prazo":"2026-12-22","status":"Pendente"},{"id":"t3fc042f18e","tarefa":"Preparar e congelar refeições","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-22","status":"Pendente"},{"id":"t29e947edc9","tarefa":"Comprar bebidas e não perecíveis","etapa":"Preparação","equipe":"Adultos","responsavel":"Amaury","prazo":"2026-12-21","status":"Pendente"},{"id":"t1fcbb8d4df","tarefa":"Organizar presentes e decoração","etapa":"Preparação","equipe":"Adultos","responsavel":"Mônica/Joêmia","prazo":"2026-12-20","status":"Pendente"},{"id":"t1c7292cdad","tarefa":"Elaborar listas de compras por destino","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-15","status":"Pendente"},{"id":"te77fdf58a2","tarefa":"Definir cardápios e ceias","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana/Joêmia","prazo":"2026-12-10","status":"Pendente"},{"id":"tfd548a2edf","tarefa":"Confirmar hospedagens e auxiliares","etapa":"Preparação","equipe":"Adultos","responsavel":"Ana","prazo":"2026-12-05","status":"Pendente"}],"compras":[{"id":"ca4c0e0d9f8","item":"Limpeza e higiene","categoria":"Limpeza e higiene","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"id":"c3ec239a665","item":"Sem glúten","categoria":"Sem glúten","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"id":"c7456b952aa","item":"Frutas e lanches","categoria":"Frutas e lanches","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"id":"c332170a759","item":"Bebidas","categoria":"Bebidas","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"id":"cb9fd947c49","item":"Ceia","categoria":"Ceia","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"id":"c0030b666d4","item":"Almoço e jantar","categoria":"Almoço e jantar","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"id":"c291684c505","item":"Café da manhã","categoria":"Café da manhã","destino":"Chã Grande","quantidade":"","responsavel":"","status":"Pendente"},{"id":"cc4ca9e5d8c","item":"Limpeza e higiene","categoria":"Limpeza e higiene","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"id":"ce544105cac","item":"Sem glúten","categoria":"Sem glúten","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"id":"cb96163c98c","item":"Frutas e lanches","categoria":"Frutas e lanches","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"id":"c11aa107cb5","item":"Bebidas","categoria":"Bebidas","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"id":"ca0776a865d","item":"Ceia","categoria":"Ceia","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"id":"cc1ea9287d3","item":"Almoço e jantar","categoria":"Almoço e jantar","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"},{"id":"c09f67a4439","item":"Café da manhã","categoria":"Café da manhã","destino":"Maragogi","quantidade":"","responsavel":"","status":"Pendente"}],"rotina":[{"id":"r7b0cc61acc","atividade":"Ceias e sobras","aux1":"Principal","aux2":"Principal","obs":""},{"id":"rb49e5450c1","atividade":"Roupas e toalhas","aux1":"—","aux2":"Principal","obs":""},{"id":"re6d903c483","atividade":"Estoque de alimentos","aux1":"Principal","aux2":"Apoio","obs":""},{"id":"r8fb350a69d","atividade":"Áreas comuns e lazer","aux1":"—","aux2":"Principal","obs":""},{"id":"r8be7b26533","atividade":"Quartos e banheiros","aux1":"—","aux2":"Principal","obs":""},{"id":"rd583136c84","atividade":"Higienização da cozinha","aux1":"Principal","aux2":"Apoio","obs":""},{"id":"r311060ca87","atividade":"Mesa e louças","aux1":"Apoio","aux2":"Principal","obs":""},{"id":"r4af77cab28","atividade":"Almoço e jantar","aux1":"Principal","aux2":"Apoio","obs":""},{"id":"r9802339c38","atividade":"Café da manhã","aux1":"Principal","aux2":"Apoio","obs":""}],"despesas":[],"acertos":[],"opcoes":{"etapas":["Preparação","Maragogi","Chã Grande","Família"],"equipes":["Adultos","Adolescentes"],"statusTarefa":["Pendente","Em andamento","Concluído"],"categoriasCompra":["Café da manhã","Almoço e jantar","Ceia","Bebidas","Frutas e lanches","Sem glúten","Limpeza e higiene"],"statusCompra":["Pendente","Comprado","Entregue"],"categoriasDespesa":["Alimentação","Bebidas","Auxiliares","Decoração","Hospedagem","Limpeza","Presentes","Transporte","Outros"],"situacoesDespesa":["A conferir","Conferido","Reembolsado"],"situacoesAcerto":["Em aberto","Pago parcial","Reembolsado"]},"cardapio":{"titulo":"Cardápio de praia e compras de Natal","periodo":"23 a 27 de dezembro de 2026","pessoas":9,"publico":"1 idosa, 5 adultos e 3 adolescentes. Chegada às 15h do dia 23 e saída às 11h do dia 27.","notas":["Plano consolidado com refeições, preparações para levar prontas e compras. Carnes e frutos do mar: peso cru, sem ossos ou cascas, salvo a ave inteira. Arroz e macarrão: peso seco. As quantidades são para o grupo, com pequena margem. As quantidades de arroz por refeição são equivalentes ao peso cru usado antes de cozinhar e congelar.","Biscoitos disponíveis nos lanches: 400 g de salgados e 400 g de doces, ambos com glúten. O segundo bolo de laranja deixa aproximadamente ½ bolo de reserva para o período. Tira-gosto adicional durante a estadia: 1,5 kg de sarapatel pronto, levado congelado."],"dias":[{"data":"23 de dezembro","refeicoes":[{"refeicao":"Chegada e lanche","descricao":"18 sanduíches de pão de forma com manteiga, queijo e presunto; ½ bolo de laranja; ½ bolo de chocolate sem glúten; frutas."},{"refeicao":"Jantar","descricao":"Carne assada feita com 2 kg de carne; 500 g de arroz; 350 g de farofa; salada com 800 g de tomate em rodelas ou gomos, azeite, sal e limão; cebola e temperos verdes à parte. Sobremesa: frutas."}],"nota":""},{"data":"24 de dezembro","refeicoes":[{"refeicao":"Brunch entre 10h e 11h","descricao":"12 pães franceses e 150 g de torradas integrais; opções sem glúten separadas; 12 ovos; 350 g de queijo; 700 g de iogurte; frutas."},{"refeicao":"Lanche às 16h","descricao":"18 minipães com carne assada e queijo: 16 franceses tradicionais e 2 sem glúten; 700 g de carne pronta e 350 g de queijo; frutas."},{"refeicao":"Entrada da ceia","descricao":"400 g de queijos, 400 g de uvas verdes sem caroço, 150 g de azeitonas e 150 g de torradas sem glúten."},{"refeicao":"Ceia","descricao":"1,5 kg de brandade de bacalhau pronta; 1 peru ou chester inteiro de aproximadamente 5 kg, levado temperado para assar no local; arroz com amêndoas feito com 450 g de arroz; 350 g de farofa; 1,4 kg de salada cremosa de frutas."},{"refeicao":"Sobremesas da ceia","descricao":"Caprese de chocolate de 800 g; pavê de chocolate com glúten de 900 g; cheesecake sem glúten de 1 kg com 250 g de calda de frutas vermelhas. Reservar porções para o dia 25."}],"nota":"Salada da ceia: 1 kg de maçã e uva verde limpas, 300 g de creme de leite e 100 g de nozes e castanhas. Misturar perto de servir. Arroz: manter parte branca e acrescentar as amêndoas à outra parte. Caprese de chocolate e cheesecake permanecem sem glúten; pavê com glúten."},{"data":"25 de dezembro","refeicoes":[{"refeicao":"Café da manhã","descricao":"Cuscuz com 300 g de flocão; 10 ovos; 250 g de queijo; ½ bolo de laranja; frutas."},{"refeicao":"Almoço de Natal","descricao":"Peru ou chester reservado da ceia; 450 g de arroz; 350 g de farofa; salada com 1 kg de tomate e pepino e 1 pé de alface. Sobremesas da ceia."},{"refeicao":"Lanche","descricao":"24 pães de queijo; ½ bolo de laranja; ½ bolo de chocolate sem glúten; frutas e biscoitos."},{"refeicao":"Jantar","descricao":"800 g de penne tradicional com glúten e 200 g de penne sem glúten; 300 g de pesto e 900 g de putanesca, levados prontos; 100 g de parmesão. Sobremesa: 700 g de morangos."}],"nota":""},{"data":"26 de dezembro","refeicoes":[{"refeicao":"Café da manhã","descricao":"12 pães franceses e 150 g de torradas integrais; opções sem glúten separadas; 10 ovos; 300 g de queijo; 800 g de iogurte; frutas."},{"refeicao":"Tira gosto na praia","descricao":"Sururu ao coco feito com 1,2 kg de sururu limpo e 400 ml de leite de coco, rendendo cerca de 2 kg com o molho; limão e pimenta à parte."},{"refeicao":"Almoço","descricao":"Churrasco: 1 kg de picanha, 800 g de maminha, 500 g de linguiça, 700 g de peito de frango e 9 pães de alho (8 tradicionais e 1 sem glúten); 400 g de arroz; 800 g de feijão verde; 350 g de farofa; 600 g de vinagrete; 1,2 kg de batatas. Sobremesa: abacaxi assado com canela e 1 litro de sorvete de coco sem glúten."},{"refeicao":"Lanche","descricao":"9 espetinhos de queijo coalho; frutas e biscoitos. Sem milho."},{"refeicao":"Jantar","descricao":"Arroz de camarão para todos: 700 g de arroz e 1,5 kg de camarão limpo; 600 g de salada. Sobremesa: 1 litro de sorvete de coco sem glúten."}],"nota":""},{"data":"27 de dezembro","refeicoes":[{"refeicao":"Café da manhã e saída","descricao":"Café da manhã: tapiocas com 500 g de goma; 18 pães de queijo; 300 g de queijo; 800 g de iogurte; frutas. Saída às 11h, sem almoço previsto."}],"nota":""}],"cafes":"Em todos os cafés da manhã e no brunch: manteiga, requeijão, geleia e mel; café, leite e suco. Frutas: mamão papaia, kiwi gold, maçã, banana e uvas verdes e roxas sem caroço.","preparos":[{"preparo":"Arroz cozido","detalhe":"Preparar 2,5 kg de arroz cru, dividir por refeição e congelar. Reservar a base do arroz de camarão para finalizar no local."},{"preparo":"Carne assada","detalhe":"Preparar 3 kg de carne crua: aproximadamente 1,4 a 1,5 kg prontos para o jantar e 700 g prontos para os minissanduíches. Congelar separadamente, com o molho."},{"preparo":"Brandade de bacalhau","detalhe":"1,5 kg pronta e congelada em recipiente para forno. Aquecer e gratinar no destino."},{"preparo":"Sururu ao coco","detalhe":"Cerca de 2 kg prontos, incluindo o molho. Congelar e aquecer antes de servir."},{"preparo":"Sarapatel","detalhe":"1,5 kg pronto e congelado, em recipiente vedado. Aquecer para servir como tira-gosto adicional durante a estadia."},{"preparo":"Feijão verde","detalhe":"Cozinhar os 800 g debulhados; congelar com um pouco do caldo."},{"preparo":"Molhos pesto e putanesca","detalhe":"300 g de pesto e 900 g de putanesca, prontos e congelados em potes separados."},{"preparo":"Farofa","detalhe":"1,5 kg pronta, separada por refeição. Manter refrigerada ou congelada se contiver bacon; aquecer para recuperar a textura."},{"preparo":"Bolos de laranja","detalhe":"2 bolos de 700 g, com glúten; levar fatiados e congelados."},{"preparo":"Bolo de chocolate","detalhe":"1 bolo de 800 g, sem glúten e sem cobertura perecível; levar fatiado e congelado em duas porções."},{"preparo":"Caprese de chocolate e cheesecake","detalhe":"Caprese de chocolate de 800 g e cheesecake de 1 kg: prontos e congelados, protegidos em recipientes rígidos. Calda de 250 g separada."},{"preparo":"Pavê de chocolate","detalhe":"900 g pronto, com glúten, em travessa com tampa, transportado refrigerado."},{"preparo":"Abacaxi assado","detalhe":"1 abacaxi grande já assado com canela, congelado em recipiente vedado."},{"preparo":"Sanduíches da chegada","detalhe":"18 prontos: 16 tradicionais e 2 sem glúten. Recipiente vedado, sob refrigeração. Pano limpo levemente úmido sob a tampa, sem contato com os alimentos; sem glúten em recipiente separado."}],"finalizar":{"titulo":"Levar preparado para finalizar no local","paragrafos":["Ave inteira: levar crua e temperada, refrigerada ou congelada conforme o planejamento. Uma ave de 5 kg precisa de vários dias para descongelar na geladeira; iniciar antes da viagem para assar no dia 24. Manter refrigerada no transporte.","Picanha, maminha, linguiça, frango e camarão: crus, limpos, porcionados e congelados. Pães de queijo: congelados para assar. Sorvete: manter congelado durante transporte e estadia. Pães de alho prontos, congelados para assar; separar o sem glúten.","Preparar no local: macarrão, ovos, cuscuz, tapiocas, saladas, vinagrete, batatas e queijo coalho. Aquecer o arroz e o feijão; finalizar o arroz de camarão. Montar os minissanduíches e a salada cremosa perto de servir. Cozinhar primeiro a massa sem glúten em água e panela próprias; usar escorredor e pegadores separados."]},"compras":[{"intro":"Os itens prontos abaixo são para encomendar ou preparar antes da viagem. Seus ingredientes não estão somados novamente na lista de compras.","grupos":[{"titulo":"Carnes e frutos do mar","itens":[{"item":"Carne bovina para assar","qtd":"3 kg"},{"item":"Peru ou chester inteiro","qtd":"1 unidade de aproximadamente 5 kg"},{"item":"Picanha para churrasco","qtd":"1 kg"},{"item":"Maminha para churrasco","qtd":"800 g"},{"item":"Linguiça para churrasco","qtd":"500 g"},{"item":"Peito de frango para churrasco","qtd":"700 g"},{"item":"Camarão limpo sem cabeça e casca","qtd":"1,5 kg"},{"item":"Sururu limpo sem conchas","qtd":"1,2 kg"}],"nota":"Conferir a indicação sem glúten nos temperos da ave, na linguiça e nos molhos prontos. Assar o pão de alho sem glúten separadamente."},{"titulo":"Preparações prontas e sobremesas","itens":[{"item":"Brandade de bacalhau","qtd":"1,5 kg"},{"item":"Sarapatel pronto","qtd":"1,5 kg; levar congelado"},{"item":"Farofa de mandioca","qtd":"1,5 kg"},{"item":"Molhos pesto e putanesca","qtd":"300 g de pesto e 900 g de putanesca"},{"item":"Bolo de laranja tradicional com glúten","qtd":"2 unidades de 700 g"},{"item":"Bolo de chocolate sem glúten","qtd":"1 unidade de 800 g"},{"item":"Torta caprese de chocolate sem glúten","qtd":"1 unidade de 800 g"},{"item":"Pavê de chocolate com glúten","qtd":"1 travessa de 900 g"},{"item":"Cheesecake sem glúten","qtd":"1 unidade de 1 kg"},{"item":"Calda de frutas vermelhas","qtd":"250 g"},{"item":"Sorvete de coco sem glúten","qtd":"2 litros"}],"nota":"Farofa: consumo previsto de 1,4 kg, com 100 g de margem. Sobremesas da ceia: separar uma parte antes de servir para o almoço de Natal."},{"titulo":"Mercearia e pães","itens":[{"item":"Arroz","qtd":"3 kg; consumo previsto de 2,5 kg"},{"item":"Penne tradicional com glúten","qtd":"1 kg; usar 800 g"},{"item":"Penne sem glúten","qtd":"1 pacote de 500 g; usar 200 g"},{"item":"Flocão de milho sem glúten","qtd":"500 g; consumo previsto de 300 g"},{"item":"Goma de tapioca","qtd":"500 g"},{"item":"Pães de queijo médios congelados","qtd":"42 unidades; aproximadamente 1,4 kg"},{"item":"Pães franceses para os cafés","qtd":"24 unidades"},{"item":"Torradas integrais com glúten","qtd":"300 g"},{"item":"Pães sem glúten para os cafés","qtd":"4 unidades pequenas"},{"item":"Torradas sem glúten para cafés e ceia","qtd":"250 g"},{"item":"Pão de forma tradicional","qtd":"32 fatias; conferir o rendimento dos pacotes"},{"item":"Pão de forma sem glúten","qtd":"4 fatias; pode ser necessário comprar 1 pacote"},{"item":"Minipães franceses tradicionais","qtd":"16 unidades"},{"item":"Minipães sem glúten para carne assada","qtd":"2 unidades"},{"item":"Pão de alho pronto para churrasco","qtd":"8 tradicionais e 1 sem glúten"},{"item":"Biscoitos salgados com glúten","qtd":"400 g"},{"item":"Biscoitos doces com glúten","qtd":"400 g"},{"item":"Feijão verde debulhado","qtd":"800 g"},{"item":"Amêndoas para o arroz","qtd":"100 g"},{"item":"Nozes e castanhas para a salada","qtd":"100 g"},{"item":"Azeitonas","qtd":"150 g"},{"item":"Leite de coco para o sururu","qtd":"400 ml"}],"nota":""},{"titulo":"Laticínios, ovos e presunto","itens":[{"item":"Ovos","qtd":"36 unidades; consumo previsto de 32"},{"item":"Queijo para cafés e sanduíches","qtd":"2 kg; consumo previsto de 1,95 kg"},{"item":"Queijos variados para a entrada","qtd":"400 g adicionais"},{"item":"Queijo coalho","qtd":"9 espetinhos; aproximadamente 600 g"},{"item":"Presunto","qtd":"400 g"},{"item":"Parmesão ralado","qtd":"100 g"},{"item":"Iogurte natural","qtd":"2,5 kg"},{"item":"Manteiga","qtd":"500 g para mesa e sanduíches"},{"item":"Requeijão","qtd":"500 g"},{"item":"Geleia","qtd":"300 g"},{"item":"Mel","qtd":"250 g"},{"item":"Creme de leite","qtd":"400 g; usar 300 g na salada da ceia"},{"item":"Leite","qtd":"4 litros para os cafés da manhã"}],"nota":""},{"titulo":"Frutas","itens":[{"item":"Mamão papaia","qtd":"8 unidades médias"},{"item":"Kiwi gold","qtd":"18 unidades"},{"item":"Maçã","qtd":"15 unidades"},{"item":"Banana","qtd":"24 unidades"},{"item":"Uvas verdes e roxas sem caroço","qtd":"1,5 kg de cada; 3 kg no total"},{"item":"Abacaxi para sobremesa assada","qtd":"1 unidade grande"},{"item":"Morangos para sobremesa do dia 25","qtd":"750 g a 1 kg"}],"nota":"Frutas para cafés e lanches. Das uvas verdes, reservar 400 g para a entrada e 500 g para a salada da ceia; completar com 500 g de maçã limpa. Abacaxi e morangos ficam nas sobremesas previstas."},{"titulo":"Verduras legumes e temperos","itens":[{"item":"Tomate para saladas vinagrete e sururu","qtd":"3 kg"},{"item":"Pepino","qtd":"1 kg"},{"item":"Alface","qtd":"2 pés grandes"},{"item":"Batata","qtd":"1,2 kg"},{"item":"Cebola","qtd":"1,5 kg"},{"item":"Alho","qtd":"3 cabeças"},{"item":"Limão","qtd":"1 kg"},{"item":"Pimentão","qtd":"2 unidades"},{"item":"Coentro cebolinha e hortelã","qtd":"1 maço pequeno de cada; servir à parte"},{"item":"Azeite","qtd":"500 ml"},{"item":"Óleo","qtd":"500 ml"},{"item":"Açúcar","qtd":"500 g"},{"item":"Sal","qtd":"1 pacote pequeno"},{"item":"Canela pimenta e temperos secos sem glúten","qtd":"1 frasco pequeno de cada"}],"nota":""}]}],"utensilios":{"titulo":"Utensílios e acondicionamento","paragrafos":["Separar recipientes rígidos com tampa, sacos próprios para congelamento, etiquetas por dia e refeição, caixas térmicas e placas de gelo reutilizáveis. Carvão: 5 kg, caso a churrasqueira utilize carvão. Conferir se a ave cabe no forno e levar assadeira adequada.","Transportar frios e sanduíches refrigerados; manter sorvete e demais congelados em caixas apropriadas. Descongelar na geladeira. Para levar o sururu ou o sarapatel à praia, usar recipiente térmico que mantenha o alimento quente ou aquecer no local e servir em pequenas porções.","Separar alimentos com glúten e utensílios: massa tradicional, pães tradicionais, pão de alho tradicional, torradas integrais, biscoitos, bolos de laranja e pavê. Preparar primeiro os sanduíches sem glúten. Conferir os rótulos da cerveja, sorvete, temperos, sobremesas e demais produtos destinados ao celíaco."]},"bebidas":{"grupos":[{"titulo":"Bebidas não alcoólicas","itens":[{"item":"Água potável","qtd":"90 litros; repor conforme o consumo"},{"item":"Água de coco","qtd":"6 litros"},{"item":"Sucos variados","qtd":"10 litros, incluindo 2 litros de uva para o brinde"},{"item":"Refrigerantes comuns e zero","qtd":"6 litros, se o grupo consumir"},{"item":"Café em pó","qtd":"500 g"},{"item":"Leite","qtd":"4 litros; já incluídos nas compras de laticínios"}]},{"titulo":"Bebidas alcoólicas","itens":[{"item":"Cerveja sem glúten","qtd":"36 latas de 350 ml; total de 12,6 litros"},{"item":"Espumante brut","qtd":"1 garrafa de 750 ml"},{"item":"Chardonnay","qtd":"2 garrafas de 750 ml"},{"item":"Sauvignon Blanc","qtd":"1 garrafa de 750 ml"},{"item":"Rosé seco","qtd":"1 garrafa de 750 ml"},{"item":"Merlot","qtd":"1 garrafa de 750 ml"}]}],"resumo":"Não alcoólicas: 116 litros, incluindo água, água de coco, sucos, refrigerantes e leite, além de 500 g de café em pó. Alcoólicas: 36 latas de cerveja e 6 garrafas de vinho ou espumante, somando 17,1 litros de bebidas. Previsão apenas para os adultos que beberem. Sem vinhos de sobremesa.","harmonizacao":"Merlot com a carne assada do dia 23; espumante brut na entrada e no brinde de Natal; Chardonnay com a brandade e a ave na ceia e no almoço do dia 25; rosé com macarrão ou churrasco; Sauvignon Blanc com arroz de camarão. Cerveja sem glúten com o sururu e o churrasco."}}};
+    const BUILD_DATE = '21/12/2026 11:46';
     const STORAGE_KEY = 'ferias-2026-2027-v1';
-    const VIEWS = ['painel', 'participante', 'tarefas', 'compras', 'rotina', 'financeiro', 'sobre'];
+    const VIEWS = ['painel', 'participante', 'tarefas', 'compras', 'cardapio', 'rotina', 'financeiro', 'sobre'];
     const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
     const UI = {
@@ -1658,6 +1756,12 @@
 
     function uid(prefix) {
       return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+    }
+
+    /* Chave de uma linha base: id estável vindo do Notion (via sync.py).
+       Cai no índice só em dados antigos, sem id. */
+    function chaveItem(item, idx) {
+      return item && item.id ? String(item.id) : String(idx);
     }
 
     function safeUrl(url) {
@@ -1764,6 +1868,22 @@
       } catch (err) {
         return base;
       }
+      // migração: marcações antigas eram chaveadas pelo índice da linha; agora
+      // usam o id estável, para não trocarem de item quando o Notion reordena.
+      function migrarChaves(mapa, lista) {
+        const out = {};
+        Object.keys(mapa || {}).forEach(function (k) {
+          if (/^\d+$/.test(k)) {
+            const item = (lista || [])[Number(k)];
+            out[item && item.id ? String(item.id) : k] = mapa[k];
+          } else {
+            out[k] = mapa[k];
+          }
+        });
+        return out;
+      }
+      base.tarefas = migrarChaves(base.tarefas, DATA.tarefas);
+      base.compras = migrarChaves(base.compras, DATA.compras);
       return base;
     }
 
@@ -2112,9 +2232,10 @@
 
     function getTarefas() {
       return (DATA.tarefas || []).map(function (t, idx) {
-        const override = STATE.tarefas[String(idx)];
+        const override = STATE.tarefas[chaveItem(t, idx)];
         return {
           idx: idx,
+          key: chaveItem(t, idx),
           tarefa: t.tarefa,
           etapa: t.etapa,
           equipe: t.equipe,
@@ -2443,9 +2564,10 @@
 
     function getCompras() {
       const base = (DATA.compras || []).map(function (c, idx) {
-        const delta = STATE.compras[String(idx)] || {};
+        const chave = chaveItem(c, idx);
+        const delta = STATE.compras[chave] || {};
         return {
-          key: 'base:' + idx,
+          key: 'base:' + chave,
           baseIdx: idx,
           isExtra: false,
           item: c.item,
@@ -2583,13 +2705,14 @@
       const statuses = (DATA.opcoes && DATA.opcoes.statusTarefa) || ['Pendente', 'Em andamento', 'Concluído'];
       const base = DATA.tarefas[idx];
       if (!base) return;
-      const current = STATE.tarefas[String(idx)] || base.status;
+      const chave = chaveItem(base, idx);
+      const current = STATE.tarefas[chave] || base.status;
       const pos = statuses.indexOf(current);
       const next = statuses[(pos + 1) % statuses.length];
       if (next === base.status) {
-        delete STATE.tarefas[String(idx)];
+        delete STATE.tarefas[chave];
       } else {
-        STATE.tarefas[String(idx)] = next;
+        STATE.tarefas[chave] = next;
       }
       saveState();
       renderView(UI.currentView);
@@ -2605,23 +2728,24 @@
       const ref = parts.slice(1).join(':');
 
       if (kind === 'base') {
-        const idx = Number(ref);
+        const idx = (DATA.compras || []).findIndex(function (c, i) { return chaveItem(c, i) === ref; });
+        if (idx === -1) return;
         const base = DATA.compras[idx];
         if (!base) return;
         const cur = Object.assign({
           status: base.status || 'Pendente',
           quantidade: base.quantidade || '',
           responsavel: base.responsavel || ''
-        }, STATE.compras[String(idx)] || {});
+        }, STATE.compras[ref] || {});
         const merged = Object.assign(cur, patch);
         if (
           merged.status === (base.status || 'Pendente') &&
           merged.quantidade === (base.quantidade || '') &&
           merged.responsavel === (base.responsavel || '')
         ) {
-          delete STATE.compras[String(idx)];
+          delete STATE.compras[ref];
         } else {
-          STATE.compras[String(idx)] = {
+          STATE.compras[ref] = {
             status: merged.status,
             quantidade: merged.quantidade,
             responsavel: merged.responsavel
@@ -3636,6 +3760,152 @@
       reader.readAsText(file, 'utf-8');
     }
 
+    // ---------------------------------------------------------------- Cardápio
+    function renderCardapio() {
+      const el = document.getElementById('view-cardapio');
+      const cap = DATA.cardapio;
+      if (!cap) {
+        el.innerHTML = '<section class="card"><div class="empty-state">' +
+          '<p>O cardápio não veio neste build.</p>' +
+          '<p class="kpi-sub">Rode <code>build.py</code> com a chave <code>cardapio</code> em <code>dados.json</code>.</p>' +
+        '</div></section>';
+        return;
+      }
+
+      const dias = cap.dias || [];
+      const grupos = (cap.compras && cap.compras[0] && cap.compras[0].grupos) || [];
+      const introCompras = cap.compras && cap.compras[0] ? (cap.compras[0].intro || '') : '';
+      const preparos = cap.preparos || [];
+      const bebidas = (cap.bebidas && cap.bebidas.grupos) || [];
+      const utensilios = (cap.utensilios && cap.utensilios.paragrafos) || [];
+      const finalizar = cap.finalizar || { titulo: '', paragrafos: [] };
+
+      const totalRefeicoes = dias.reduce(function (n, d) { return n + (d.refeicoes || []).length; }, 0);
+      const totalItens = grupos.reduce(function (n, g) { return n + (g.itens || []).length; }, 0);
+      const totalBebidas = bebidas.reduce(function (n, g) { return n + (g.itens || []).length; }, 0);
+      const totalCompras = totalItens + totalBebidas;
+
+      function tabela(linhas, colA, colB) {
+        const body = (linhas || []).map(function (r) {
+          return '<tr><td>' + esc(r.item || r.preparo || '') + '</td>' +
+                 '<td class="cap-qtd">' + esc(r.qtd || r.detalhe || '') + '</td></tr>';
+        }).join('');
+        return '<div class="cap-table-wrap"><table class="cap-table">' +
+            '<thead><tr><th scope="col">' + esc(colA) + '</th>' +
+            '<th scope="col" class="cap-qtd">' + esc(colB) + '</th></tr></thead>' +
+            '<tbody>' + body + '</tbody>' +
+          '</table></div>';
+      }
+
+      const notasHtml = (cap.notas || []).map(function (n) {
+        return '<li>' + esc(n) + '</li>';
+      }).join('');
+
+      const diasHtml = dias.map(function (d) {
+        const refeicoes = d.refeicoes || [];
+        const meals = refeicoes.map(function (r) {
+          return '<li class="cap-meal">' +
+              '<div class="cap-meal-name">' + esc(r.refeicao) + '</div>' +
+              '<p class="cap-meal-desc">' + esc(r.descricao) + '</p>' +
+            '</li>';
+        }).join('');
+        return '<section class="card stack">' +
+            '<div class="card-header" style="margin-bottom:0">' +
+              '<h2>' + esc(d.data) + '</h2>' +
+              '<span class="chip nums">' + refeicoes.length +
+                (refeicoes.length === 1 ? ' refeição' : ' refeições') + '</span>' +
+            '</div>' +
+            '<ul class="cap-meals">' + meals + '</ul>' +
+            (d.nota ? '<p class="cap-nota">' + esc(d.nota) + '</p>' : '') +
+          '</section>';
+      }).join('');
+
+      const gruposHtml = grupos.map(function (g) {
+        return '<div class="cap-group">' +
+            '<h3>' + esc(g.titulo) + ' <span class="count-badge nums">' + (g.itens || []).length + '</span></h3>' +
+            tabela(g.itens, 'Item', 'Quantidade') +
+            (g.nota ? '<p class="cap-nota" style="margin-top:10px">' + esc(g.nota) + '</p>' : '') +
+          '</div>';
+      }).join('');
+
+      const bebidasHtml = bebidas.map(function (g) {
+        return '<div class="cap-group">' +
+            '<h3>' + esc(g.titulo) + ' <span class="count-badge nums">' + (g.itens || []).length + '</span></h3>' +
+            tabela(g.itens, 'Bebida', 'Quantidade') +
+          '</div>';
+      }).join('');
+
+      const finalizarHtml = finalizar.paragrafos.map(function (p) {
+        return '<p class="cap-meal-desc">' + esc(p) + '</p>';
+      }).join('');
+
+      const utensiliosHtml = utensilios.map(function (p) {
+        return '<p class="cap-meal-desc">' + esc(p) + '</p>';
+      }).join('');
+
+      el.innerHTML =
+        '<section class="card stack">' +
+          '<div class="card-header" style="margin-bottom:0">' +
+            '<div>' +
+              '<h1>' + esc(cap.titulo || 'Cardápio') + '</h1>' +
+              '<p class="count-badge nums">' + esc(cap.periodo || '') + ' · ' +
+                (cap.pessoas || 0) + ' pessoas · ' + totalRefeicoes + ' refeições · ' +
+                totalCompras + ' itens de compra</p>' +
+            '</div>' +
+            '<span class="chip chip-maragogi">Maragogi · Natal</span>' +
+          '</div>' +
+          (cap.publico ? '<div class="note-banner" role="note">' + esc(cap.publico) + '</div>' : '') +
+          (notasHtml ? '<ul class="rules-list">' + notasHtml + '</ul>' : '') +
+        '</section>' +
+
+        diasHtml +
+
+        (cap.cafes ? '<section class="card stack">' +
+          '<h2>Cafés da manhã e brunch</h2>' +
+          '<p class="cap-meal-desc">' + esc(cap.cafes) + '</p>' +
+        '</section>' : '') +
+
+        '<section class="card stack">' +
+          '<div class="card-header" style="margin-bottom:0">' +
+            '<h2>O que será levado pronto</h2>' +
+            '<span class="count-badge nums">' + preparos.length + ' preparações</span>' +
+          '</div>' +
+          tabela(preparos, 'Preparação', 'Quantidade e acondicionamento') +
+        '</section>' +
+
+        (finalizarHtml ? '<section class="card stack">' +
+          '<h2>' + esc(finalizar.titulo || 'Para finalizar no local') + '</h2>' +
+          finalizarHtml +
+        '</section>' : '') +
+
+        '<section class="card stack">' +
+          '<div class="card-header" style="margin-bottom:0">' +
+            '<h2>Compras</h2>' +
+            '<span class="count-badge nums">' + grupos.length + ' grupos · ' + totalItens + ' itens</span>' +
+          '</div>' +
+          (introCompras ? '<p class="kpi-sub">' + esc(introCompras) + '</p>' : '') +
+          gruposHtml +
+        '</section>' +
+
+        '<section class="card stack">' +
+          '<div class="card-header" style="margin-bottom:0">' +
+            '<h2>Bebidas</h2>' +
+            '<span class="count-badge nums">' + totalBebidas + ' itens</span>' +
+          '</div>' +
+          bebidasHtml +
+          (cap.bebidas && cap.bebidas.resumo ? '<p class="cap-nota" style="margin-top:14px">' + esc(cap.bebidas.resumo) + '</p>' : '') +
+          (cap.bebidas && cap.bebidas.harmonizacao ? '<div class="cap-group">' +
+            '<h3>Harmonização</h3>' +
+            '<p class="cap-meal-desc">' + esc(cap.bebidas.harmonizacao) + '</p>' +
+          '</div>' : '') +
+        '</section>' +
+
+        (utensiliosHtml ? '<section class="card stack">' +
+          '<h2>' + esc((cap.utensilios && cap.utensilios.titulo) || 'Utensílios e acondicionamento') + '</h2>' +
+          utensiliosHtml +
+        '</section>' : '');
+    }
+
     function renderSobre() {
       const el = document.getElementById('view-sobre');
       const fonteUrl = safeUrl(DATA.meta.fonte_url);
@@ -3706,6 +3976,7 @@
       else if (v === 'participante') renderParticipante();
       else if (v === 'tarefas') renderTarefas();
       else if (v === 'compras') renderCompras();
+      else if (v === 'cardapio') renderCardapio();
       else if (v === 'rotina') renderRotina();
       else if (v === 'financeiro') renderFinanceiro();
       else if (v === 'sobre') renderSobre();
